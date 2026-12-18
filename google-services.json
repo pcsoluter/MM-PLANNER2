@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "1064406345376",
+    "project_id": "mm-planner-6c212",
+    "storage_bucket": "mm-planner-6c212.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1064406345376:android:db45dfc64d50ebc9430bc5",
+        "android_client_info": {
+          "package_name": "com.pcsoluter.mmplanner"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1064406345376-7h9nhg1utb61slngcog3u6sls8dngu24.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAn8KeEl0QRNhNWKo7Savhy1jXKc-Wa49Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1064406345376-7h9nhg1utb61slngcog3u6sls8dngu24.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
