@@ -102,13 +102,13 @@ jobs:
           if "com.google.gms:google-services" not in s:
               if marker not in s:
                   raise SystemExit("Root Gradle dependencies block not found")
-              s = s.replace(marker, marker + '\\n        classpath \'com.google.gms:google-services:4.4.4\'', 1)
+              s = s.replace(marker, marker + '\n        classpath \'com.google.gms:google-services:4.4.4\'', 1)
           root.write_text(s)
           a = app.read_text()
           if "com.google.gms.google-services" not in a:
-              a = a.replace("apply plugin: 'com.android.application'", "apply plugin: 'com.android.application'\\napply plugin: 'com.google.gms.google-services'", 1)
+              a = a.replace("apply plugin: 'com.android.application'", "apply plugin: 'com.android.application'\napply plugin: 'com.google.gms.google-services'", 1)
           if "firebase-bom" not in a:
-              a = a.replace("dependencies {", "dependencies {\\n    implementation platform('com.google.firebase:firebase-bom:35.3.0')\\n    implementation 'com.google.firebase:firebase-auth'\\n    implementation 'com.google.firebase:firebase-firestore'", 1)
+              a = a.replace("dependencies {", "dependencies {\n    implementation platform('com.google.firebase:firebase-bom:35.3.0')\n    implementation 'com.google.firebase:firebase-auth'\n    implementation 'com.google.firebase:firebase-firestore'", 1)
           app.write_text(a)
           PY
           cd android
