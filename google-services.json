@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "1064406345376-v93psfu6hdr1vvcsvsmm4fuegdf4qte1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.pcsoluter.mmplanner",
+            "certificate_hash": "089020c560ebb1690c1c5f3527b0331a6394bb36"
+          }
+        },
+        {
           "client_id": "1064406345376-7h9nhg1utb61slngcog3u6sls8dngu24.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -27,8 +35,7 @@
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "1064406345376-7h9nhg1utb61slngcog3u6sls8dngu24.apps.googleusercontent.com",
-              "client_type": 3
+              "client_id": "1064406345376-7h9nhg1utb61slngcog3u6sls8dngu24.apps.googleusercontent.com"
             }
           ]
         }
