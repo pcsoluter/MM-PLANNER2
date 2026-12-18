@@ -1817,11 +1817,24 @@
   </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const cloud = { user: null, status: 'offline', lastSync: '', pushTimer: null, unsub: null, db: null, auth: null, appId: 'mm-planner-app' };
     window.__mmCloud = cloud;
+
+    cloud.signInWithIdToken = async (idToken) => {
+      if (!cloud.auth) cloud.init();
+      if (!cloud.auth) { window.__mmToast?.('Firebase not initialized.'); return; }
+      try {
+        await signInWithCredential(cloud.auth, GoogleAuthProvider.credential(idToken));
+        window.__mmToast?.('Signed in with Google!');
+      } catch (err) {
+        window.__mmToast?.('Google sign-in failed: ' + err.message);
+      }
+    };
+    window.__mmNativeGoogleToken = (t) => cloud.signInWithIdToken(t);
+    window.__mmNativeGoogleError = (m) => window.__mmToast?.(m);
 
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAn8KeEl0QRNhNWKo7Savhy1jXKc-Wa49Q",
@@ -1890,6 +1903,7 @@
     cloud.signIn = async () => {
       if (!cloud.auth) cloud.init();
       if (!cloud.auth) { window.__mmToast?.('Please paste your Firebase config JSON in Settings first.'); return; }
+      if (window.MMAndroid && window.MMAndroid.googleSignIn) { window.MMAndroid.googleSignIn(); return; }
       const provider = new GoogleAuthProvider();
       try {
         await signInWithPopup(cloud.auth, provider);
@@ -1957,6 +1971,7 @@
     cloud.signIn = async () => {
       if (!cloud.auth) cloud.init();
       if (!cloud.auth) { window.__mmToast?.('Please paste your Firebase config JSON in Settings first.'); return; }
+      if (window.MMAndroid && window.MMAndroid.googleSignIn) { window.MMAndroid.googleSignIn(); return; }
       const provider = new GoogleAuthProvider();
       try {
         await signInWithPopup(cloud.auth, provider);
