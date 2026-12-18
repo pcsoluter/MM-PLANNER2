@@ -120,9 +120,19 @@ jobs:
           with open(f"{root}/mipmap-anydpi-v26/ic_launcher_round.xml", "w") as f:
               f.write('<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@drawable/ic_launcher_foreground"/></adaptive-icon>')
           os.makedirs(f"{root}/values", exist_ok=True)
-          colors = f"{root}/values/ic_launcher_colors.xml"
-          with open(colors, "w") as f:
-              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#13243D</color></resources>')
+          background = f"{root}/values/ic_launcher_background.xml"
+          os.makedirs(f"{root}/values", exist_ok=True)
+          if os.path.exists(background):
+              import re
+              s = open(background).read()
+              if re.search(r'<color name="ic_launcher_background">.*?</color>', s):
+                  s = re.sub(r'<color name="ic_launcher_background">.*?</color>', '<color name="ic_launcher_background">#13243D</color>', s)
+              else:
+                  s = s.replace("</resources>", '<color name="ic_launcher_background">#13243D</color></resources>')
+              open(background, "w").write(s)
+          else:
+              with open(background, "w") as f:
+                  f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#13243D</color></resources>')
           strings = f"{root}/values/strings.xml"
           if os.path.exists(strings):
               import re
