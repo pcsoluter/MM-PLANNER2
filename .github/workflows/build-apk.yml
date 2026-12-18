@@ -1,0 +1,67 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platforms;android-34 build-tools;34.0.0 platform-tools
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Create signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/signing"
+          keytool -genkeypair -noprompt \
+            -keystore "$RUNNER_TEMP/signing/mmplanner-release.jks" \
+            -storepass mmplanner-build \
+            -alias mmplanner \
+            -keypass mmplanner-build \
+            -dname "CN=MM Planner,O=MM Planner,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/signing/mmplanner-release.jks" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=mmplanner-build" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=mmplanner" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=mmplanner-build" >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        run: gradle assembleRelease --no-daemon
+
+      - name: Stage APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s app/build/outputs/apk/release/app-release.apk
+          cp app/build/outputs/apk/release/app-release.apk MM-Planner.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MM-Planner-APK
+          path: MM-Planner.apk
+          if-no-files-found: error

@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="en-IN" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MM PLANNER — Personal &amp; Household Finance Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800&family=Inter:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Poppins:wght@400;600;700;800&family=Roboto+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #9333ea;
+      --crimson: #e11d48;
+      --bg-canvas: linear-gradient(135deg, #f6f0ff 0%, #fff1f5 50%, #f3e8ff 100%);
+      --orb-1: rgba(147, 51, 234, 0.16);
+      --orb-2: rgba(225, 29, 72, 0.14);
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-strong: rgba(255, 255, 255, 0.96);
+      --glass-sidebar: rgba(250, 245, 255, 0.90);
+      --glass-input: rgba(255, 255, 255, 0.95);
+      --glass-border: rgba(147, 51, 234, 0.22);
+      --glass-border-hover: rgba(225, 29, 72, 0.48);
+      --text-primary: #160a26;
+      --text-secondary: #53406e;
+      --text-muted: #786594;
+      --accent-grad: linear-gradient(135deg, #7e22ce 0%, #e11d48 100%);
+      --shadow-glass: 0 12px 32px -12px rgba(88, 28, 135, 0.18);
+      --radius: 16px;
+      --app-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html.dark {
+      --bg-canvas: radial-gradient(circle at 12% 10%, #2a1045 0%, #12081f 52%, #1d0b2e 100%);
+      --orb-1: rgba(168, 85, 247, 0.25);
+      --orb-2: rgba(244, 63, 94, 0.22);
+      --glass-bg: rgba(31, 16, 51, 0.68);
+      --glass-strong: rgba(23, 10, 38, 0.96);
+      --glass-sidebar: rgba(20, 9, 34, 0.88);
+      --glass-input: rgba(16, 7, 28, 0.82);
+      --glass-border: rgba(192, 132, 252, 0.22);
+      --glass-border-hover: rgba(251, 113, 133, 0.52);
+      --text-primary: #f8f5ff;
+      --text-secondary: #cbb8e6;
+      --text-muted: #9882ba;
+      --accent-grad: linear-gradient(135deg, #9333ea 0%, #e11d48 100%);
+      --shadow-glass: 0 16px 38px -12px rgba(0, 0, 0, 0.62);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--app-font);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select { font-family: inherit; }
+
+    .orb-1, .orb-2 {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(95px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-1 { width: 420px; height: 420px; top: -80px; left: 15%; background: var(--orb-1); }
+    .orb-2 { width: 450px; height: 450px; bottom: -100px; right: 8%; background: var(--orb-2); }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-glass);
+      border-radius: var(--radius);
+    }
+
+    .glass-hover { transition: transform 0.15s ease, border-color 0.15s ease; }
+    .glass-hover:hover { border-color: var(--glass-border-hover); transform: translateY(-1px); }
+
+    .glass-input {
+      background: var(--glass-input);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 0.875rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .glass-input:focus {
+      outline: none;
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.22);
+    }
+    .glass-input::placeholder { color: var(--text-muted); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-primary);
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--glass-border-hover); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-gradient {
+      background: var(--accent-grad);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 6px 20px -4px rgba(225, 29, 72, 0.45);
+    }
+    .btn-gradient:hover { opacity: 0.94; border-color: rgba(255, 255, 255, 0.32); }
+
+    .btn-sm { padding: 5px 9px; font-size: 0.75rem; border-radius: 8px; }
+    .btn-danger { color: #fb7185; border-color: rgba(244, 63, 94, 0.32); }
+    .btn-danger:hover { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.65); }
+
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 256px;
+      z-index: 40;
+      background: var(--glass-sidebar);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-right: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease;
+    }
+
+    .sidebar-brand {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent-grad);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 18px -4px rgba(225, 29, 72, 0.45);
+      flex-shrink: 0;
+    }
+
+    .nav-list { padding: 12px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .nav-btn:hover { background: rgba(147, 51, 234, 0.12); color: var(--text-primary); }
+    .nav-btn.active {
+      background: var(--accent-grad);
+      color: #ffffff;
+      box-shadow: 0 6px 18px -4px rgba(225, 29, 72, 0.42);
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .main-column {
+      flex: 1;
+      margin-left: 256px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--glass-sidebar);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 12px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .main-content {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px;
+      flex: 1;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .page-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    .page-sub { font-size: 0.85rem; color: var(--text-secondary); margin-top: 2px; }
+
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+
+    .card { padding: 18px; }
+    .kpi-label { font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.35rem; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
+    .kpi-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 4px; }
+
+    .pills-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .pill-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .pill-btn:hover { border-color: var(--glass-border-hover); color: var(--text-primary); }
+    .pill-btn.active { background: var(--accent-grad); color: #fff; border-color: transparent; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .badge-green { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
+    .badge-amber { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .badge-purple { background: rgba(168, 85, 247, 0.20); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.38); }
+    .badge-rose { background: rgba(244, 63, 94, 0.20); color: #fda4af; border-color: rgba(244, 63, 94, 0.40); }
+    html:not(.dark) .badge-green { color: #047857; }
+    html:not(.dark) .badge-amber { color: #b45309; }
+    html:not(.dark) .badge-purple { color: #6b21a8; }
+    html:not(.dark) .badge-rose { color: #be123c; }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(147, 51, 234, 0.16);
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .progress-fill { height: 100%; background: var(--accent-grad); border-radius: 999px; }
+
+    .table-wrap { width: 100%; overflow-x: auto; border-radius: var(--radius); }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--glass-border);
+      font-size: 0.86rem;
+      vertical-align: middle;
+    }
+    th {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      background: rgba(147, 51, 234, 0.08);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(147, 51, 234, 0.05); }
+
+    .tick-box {
+      width: 18px;
+      height: 18px;
+      accent-color: #e11d48;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(8, 3, 16, 0.70);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border-hover);
+      color: var(--text-primary);
+      padding: 10px 15px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .mobile-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+    }
+    .mobile-overlay.open { display: block; }
+    .mobile-only { display: none; }
+
+    @media (max-width: 1100px) {
+      .grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 860px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-column { margin-left: 0; }
+      .mobile-only { display: inline-flex; }
+      .grid-5, .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .main-content { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb-1"></div>
+  <div class="orb-2"></div>
+
+  <div id="mobileOverlay" class="mobile-overlay"></div>
+  <div id="toastStack" class="toast-stack"></div>
+
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div id="modalCard" class="modal-card"></div>
+  </div>
+
+  <input type="file" id="importJsonFileInput" accept=".json,application/json" style="display:none;" />
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <div style="display:flex; align-items:center; gap:11px;">
+            <div class="brand-logo">MM</div>
+            <div>
+              <div style="font-weight:800; font-size:0.98rem; letter-spacing:0.03em;">MM PLANNER</div>
+              <div style="font-size:0.72rem; color:var(--text-muted);">Mahesh &amp; Maha • India</div>
+            </div>
+          </div>
+          <button type="button" data-action="close-sidebar" class="btn btn-sm mobile-only">✕</button>
+        </div>
+
+        <nav class="nav-list" aria-label="Main Navigation">
+          <button type="button" data-nav="dashboard" class="nav-btn active"><span>📊</span><span>Dashboard</span></button>
+          <button type="button" data-nav="salary" class="nav-btn"><span>💼</span><span>Monthly Salary</span></button>
+          <button type="button" data-nav="savings" class="nav-btn"><span>🏦</span><span>Savings</span></button>
+          <button type="button" data-nav="expenses" class="nav-btn"><span>🧾</span><span>Expenses</span></button>
+          <button type="button" data-nav="investments" class="nav-btn"><span>📈</span><span>Investments</span></button>
+          <button type="button" data-nav="goals" class="nav-btn"><span>🎯</span><span>Goals</span></button>
+          <button type="button" data-nav="insurance" class="nav-btn"><span>🛡️</span><span>Insurance</span></button>
+          <div style="height:1px; background:var(--glass-border); margin:6px 4px;"></div>
+          <button type="button" data-nav="ai" class="nav-btn"><span>✨</span><span>AI Assistant</span></button>
+          <button type="button" data-nav="calculators" class="nav-btn"><span>🧮</span><span>Calculators</span></button>
+          <button type="button" data-nav="portfolio" class="nav-btn"><span>💼</span><span>Portfolio</span></button>
+          <button type="button" data-nav="settings" class="nav-btn"><span>⚙️</span><span>Settings</span></button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-muted);">
+          <span>INR (₹) • Auto-Saved</span>
+          <span style="color:#34d399; font-weight:700;">● Active</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" data-action="export-json" class="btn btn-sm">↓ Export</button>
+          <button type="button" data-action="import-json" class="btn btn-sm">↑ Import</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:220px;">
+            <button type="button" data-action="open-sidebar" class="btn btn-sm mobile-only">☰</button>
+            <input id="globalSearchInput" type="text" placeholder="Search expenses, SIPs, goals, policies, portfolio..." class="glass-input" style="width:100%; max-width:360px;" />
+          </div>
+
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <button type="button" data-action="toggle-theme" class="btn">
+              <span id="themeToggleLabel">☀️ Light Glass</span>
+            </button>
+
+            <select id="fySelector" class="glass-input" style="font-weight:700; cursor:pointer;">
+              <option value="FY 2026-27">FY 2026-27</option>
+              <option value="FY 2025-26">FY 2025-26</option>
+            </select>
+
+            <div class="glass-panel" style="padding:5px 12px; display:flex; align-items:center; gap:8px; border-radius:12px;">
+              <div class="brand-logo" style="width:26px; height:26px; font-size:0.72rem; border-radius:50%;">MM</div>
+              <span style="font-size:0.78rem; font-weight:700;">Mahesh &amp; Maha</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div id="searchResultsBox" style="max-width:1280px; width:100%; margin:0 auto; padding:0 24px;"></div>
+
+      <main id="mainView" class="main-content"></main>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const STORAGE_KEY = 'mm_planner_complete_v2';
+
+      const MONTHS_FULL = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      const MONTHS_SHORT = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      ];
+
+      const FONT_MAP = {
+        system: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+        inter: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif',
+        poppins: '"Poppins", -apple-system, BlinkMacSystemFont, sans-serif',
+        jakarta: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif',
+        dmsans: '"DM Sans", -apple-system, BlinkMacSystemFont, sans-serif',
+        mono: '"Roboto Mono", ui-monospace, SFMono-Regular, monospace'
+      };
+
+      function getPresentInfo() {
+        const now = new Date();
+        const mIdx = now.getMonth();
+        const yr = now.getFullYear();
+        const currentMonthLabel = `${MONTHS_FULL[mIdx]} ${yr}`;
+        const fyStartYear = mIdx >= 3 ? yr : yr - 1;
+        const currentFY = `FY ${fyStartYear}-${String(fyStartYear + 1).slice(-2)}`;
+        return { now, mIdx, yr, currentMonthLabel, fyStartYear, currentFY };
+      }
+
+      function getMonthsForFY(fyStr) {
+        const match = String(fyStr || '').match(/FY\s*(\d{4})/);
+        const startYear = match ? Number(match[1]) : getPresentInfo().fyStartYear;
+        const months = [];
+        for (let i = 0; i < 12; i++) {
+          const m = (3 + i) % 12;
+          const y = m >= 3 ? startYear : startYear + 1;
+          months.push(`${MONTHS_FULL[m]} ${y}`);
+        }
+        return months;
+      }
+
+      function getStatusForMonth(monthLabel) {
+        const { now } = getPresentInfo();
+        const [mName, yStr] = String(monthLabel || '').split(' ');
+        const mIdx = MONTHS_FULL.indexOf(mName);
+        const yr = Number(yStr);
+        if (mIdx === -1 || !yr) return 'Projected';
+        const target = yr * 12 + mIdx;
+        const current = now.getFullYear() * 12 + now.getMonth();
+        if (target < current) return 'Credited';
+        if (target === current) return 'Expected';
+        return 'Projected';
+      }
+
+      function getRollingTrendMonths() {
+        const { now } = getPresentInfo();
+        const list = [];
+        for (let offset = -4; offset <= 1; offset++) {
+          const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+          const mIdx = d.getMonth();
+          const yr = d.getFullYear();
+          list.push({
+            short: MONTHS_SHORT[mIdx],
+            yrShort: String(yr).slice(-2),
+            fullMonth: `${MONTHS_FULL[mIdx]} ${yr}`,
+            isCurrent: offset === 0
+          });
+        }
+        return list;
+      }
+
+      function buildSalaryListForFY(baseAmt, fyStr, customMap = {}) {
+        return getMonthsForFY(fyStr).map((m, idx) => {
+          const custom = customMap[m];
+          const autoStatus = getStatusForMonth(m);
+          if (custom) {
+            return {
+              id: `sal_${m.replace(/\s+/g, '_')}_${idx}`,
+              month: m,
+              amount: Number(custom.amount) || baseAmt,
+              status: custom.status || autoStatus,
+              note: custom.note || 'Custom adjustment',
+              isCustom: true
+            };
+          }
+          return {
+            id: `sal_${m.replace(/\s+/g, '_')}_${idx}`,
+            month: m,
+            amount: baseAmt,
+            status: autoStatus,
+            note: 'Fixed Base',
+            isCustom: false
+          };
+        });
+      }
+
+      function getDefaultPortfolio() {
+        return [
+          { id: 'pf_mf_1', name: 'ICICI Prudential Innovation Fund', type: 'Mutual Fund', category: 'Equity • Other', invested: 239988, current: 261089, dayChangePct: -0.42, actionStatus: 'Hold' },
+          { id: 'pf_mf_2', name: 'Bajaj Finserv Flexi Cap Fund', type: 'Mutual Fund', category: 'Equity • Flexi Cap', invested: 229988, current: 255495, dayChangePct: -0.38, actionStatus: 'Hold' },
+          { id: 'pf_mf_3', name: 'Motilal Oswal Small Cap Fund', type: 'Mutual Fund', category: 'Equity • Small Cap', invested: 134216, current: 175927, dayChangePct: -0.61, actionStatus: 'Hold' },
+          { id: 'pf_mf_4', name: 'Jioblackrock Flexi Cap Fund', type: 'Mutual Fund', category: 'Equity • Flexi Cap', invested: 114994, current: 120716, dayChangePct: -0.25, actionStatus: 'Hold' },
+          { id: 'pf_mf_5', name: 'Kotak Large Cap Fund', type: 'Mutual Fund', category: 'Equity • Large Cap', invested: 19999, current: 27819, dayChangePct: -0.18, actionStatus: 'Hold' },
+          { id: 'pf_mf_6', name: 'SBI Energy Opportunities Fund', type: 'Mutual Fund', category: 'Equity • Sector - Energy', invested: 9999, current: 9422, dayChangePct: -0.74, actionStatus: 'Review' },
+          { id: 'pf_mf_7', name: 'HDFC Nifty 50 Index Fund', type: 'Mutual Fund', category: 'Equity • Index Fund', invested: 4999, current: 5724, dayChangePct: -0.12, actionStatus: 'Hold' },
+          { id: 'pf_st_1', name: 'National Stock Exchange Of India Ltd', type: 'Indian Stock', category: 'Financial Services', invested: 20909, current: 20909, dayChangePct: 1.80, actionStatus: 'Hold' },
+          { id: 'pf_st_2', name: 'ITC Ltd', type: 'Indian Stock', category: 'FMCG', invested: 16133, current: 16133, dayChangePct: 1.45, actionStatus: 'Hold' },
+          { id: 'pf_st_3', name: 'Ola Electric Mobility Ltd', type: 'Indian Stock', category: 'Automobile', invested: 8312, current: 8312, dayChangePct: 2.15, actionStatus: 'Review' },
+          { id: 'pf_st_4', name: 'ITC Hotels Ltd', type: 'Indian Stock', category: 'Hotels & Restaurants', invested: 1024, current: 1024, dayChangePct: 0.90, actionStatus: 'Hold' }
+        ];
+      }
+
+      function createDefaultState() {
+        const { currentMonthLabel, currentFY } = getPresentInfo();
+        const fyMonths = getMonthsForFY(currentFY);
+        const expensesByMonth = {};
+        const investmentsByMonth = {};
+        const savingsByMonth = {};
+
+        fyMonths.forEach((m, idx) => {
+          expensesByMonth[m] = [];
+          investmentsByMonth[m] = [];
+          savingsByMonth[m] = {
+            axis: 175000 + idx * 3000,
+            hdfc: 105000 + idx * 2500,
+            gold: 120000,
+            note: `${m} savings snapshot`
+          };
+        });
+
+        const seedExpenses = [
+          { id: 'exp_1', expense: 'PETROL', person: 'Mahi', amount: 2000, status: 'Paid', remarks: 'UPI fuel fill', done: true },
+          { id: 'exp_2', expense: 'GAS', person: 'JOINT', amount: 1000, status: 'Pending', remarks: 'HP Gas cylinder booking', done: false },
+          { id: 'exp_3', expense: 'CURRENT BILL', person: 'JOINT', amount: 7000, status: 'Paid', remarks: 'TSSPDCL monthly bill', done: true }
+        ];
+        if (expensesByMonth['April 2026']) {
+          expensesByMonth['April 2026'] = seedExpenses.map((x, i) => ({ ...x, id: `exp_apr_${i + 1}` }));
+        }
+        expensesByMonth[currentMonthLabel] = seedExpenses.map((x, i) => ({ ...x, id: `exp_cur_${i + 1}` }));
+
+        const seedInvestments = [
+          { id: 'inv_1', invest: 'Small Cap', company: 'Motilal', amount: 15000, status: 'Paid', remarks: 'Monthly SIP', done: true },
+          { id: 'inv_2', invest: 'Gold', company: 'ICICI', amount: 2000, status: 'Paid', remarks: 'Maha Regular', done: true },
+          { id: 'inv_3', invest: 'Large Cap', company: 'HDFC', amount: 10000, status: 'Pending', remarks: 'Maha Regular', done: false }
+        ];
+        if (investmentsByMonth['April 2026']) {
+          investmentsByMonth['April 2026'] = seedInvestments.map((x, i) => ({ ...x, id: `inv_apr_${i + 1}` }));
+        }
+        investmentsByMonth[currentMonthLabel] = seedInvestments.map((x, i) => ({ ...x, id: `inv_cur_${i + 1}` }));
+
+        return {
+          theme: 'dark',
+          fontStyle: 'system',
+          activeSection: 'dashboard',
+          fy: currentFY,
+          selectedMonth: currentMonthLabel,
+          searchQuery: '',
+          salaryMember: 'Mahesh',
+          insuranceFilter: 'All',
+          portfolioFilter: 'All',
+          portfolioPeriod: 'Monthly',
+          portfolioLastRefreshed: new Date().toLocaleString('en-IN'),
+
+          fixedSalaries: { Mahesh: 92000, Maha: 85000 },
+          salaries: {
+            Mahesh: buildSalaryListForFY(92000, currentFY, {
+              'April 2026': { amount: 127000, status: 'Credited', note: 'Base ₹92,000 + Annual Bonus ₹35,000' }
+            }),
+            Maha: buildSalaryListForFY(85000, currentFY, {})
+          },
+
+          savingsAccounts: [
+            { id: 'acc_axis', name: 'Axis Bank - Mahesh Personal', balance: 200000, target: 300000, purpose: 'Emergency Fund & Personal Reserves' },
+            { id: 'acc_hdfc', name: 'HDFC Bank - Joint Acc', balance: 125000, target: 200000, purpose: 'Joint Savings & Household Contingency' },
+            { id: 'acc_gold', name: 'Gold Savings (Jewellery / SGB / ETF)', balance: 120000, target: 300000, purpose: 'Auto-synced with Gold Investments & Expenses' }
+          ],
+
+          savingsByMonth,
+          expensesByMonth,
+          investmentsByMonth,
+          portfolioHoldings: getDefaultPortfolio(),
+
+          assetGoals: [
+            { id: 'goal_1', name: 'CAR', saved: 10000, target: 800000, note: 'Est ₹10,000 initial booking corpus' },
+            { id: 'goal_2', name: 'EMERGENCY SAVINGS', saved: 200000, target: 300000, note: '6-month household emergency buffer' },
+            { id: 'goal_3', name: 'GOLD', saved: 120000, target: 300000, note: 'Jewellery & Sovereign Gold Bond' },
+            { id: 'goal_4', name: 'LAND', saved: 250000, target: 1500000, note: 'Plot downpayment fund' }
+          ],
+
+          newHomeItems: [
+            { id: 'nh_1', title: 'FRIDGE', cost: 34000, done: false },
+            { id: 'nh_2', title: 'SOFA', cost: 42000, done: false },
+            { id: 'nh_3', title: 'TV', cost: 38000, done: false },
+            { id: 'nh_4', title: 'GAS STOVE', cost: 8500, done: false }
+          ],
+
+          insurancePolicies: [
+            { id: 'pol_1', policyName: 'Optima Secure Family Floater', insurer: 'HDFC ERGO', category: 'Health', member: 'Mahesh & Maha', sumInsured: 1000000, annualPremium: 21500, renewalDate: '2027-02-18', remarks: 'Sec 80D eligible • Cashless hospitals', done: true },
+            { id: 'pol_2', policyName: 'Click 2 Protect Super Term Life', insurer: 'HDFC Life', category: 'Term Life', member: 'Mahesh (Nominee: Maha)', sumInsured: 10000000, annualPremium: 16800, renewalDate: '2027-01-25', remarks: 'Sec 80C eligible • Cover till age 60', done: true },
+            { id: 'pol_3', policyName: 'Two-Wheeler Comprehensive', insurer: 'HDFC ERGO', category: 'Motor', member: 'Mahi (Personal Vehicle)', sumInsured: 125000, annualPremium: 2450, renewalDate: '2027-01-08', remarks: 'Zero-depreciation + Third-Party cover', done: false }
+          ],
+
+          calculators: {
+            emi: { principal: 2500000, rate: 8.5, years: 20 },
+            prepay: { outstanding: 2000000, rate: 8.5, currentEmi: 22000, prepayment: 200000 },
+            sip: { monthly: 10000, rate: 12, years: 15 },
+            lumpsum: { amount: 100000, rate: 8.5, years: 10 },
+            tax: {
+              profile: 'Mahesh', grossOverride: '', otherIncome: 0, sec80C: 150000,
+              sec80D: 25000, sec80CCD1B: 50000, sec24B: 0, hraExemption: 0,
+              otherDeductions: 0, employerNPS: 0, tdsPaid: 0, advanceTaxPaid: 0
+            }
+          },
+
+          aiConfig: { mode: 'gemini', geminiKey: '', model: 'gemini-2.5-flash', cloudflareUrl: '' },
+          aiChat: [
+            { role: 'assistant', text: 'Hi Mahesh! I am connected to your live MM PLANNER data. Add your free-tier Gemini API key or Cloudflare Worker URL below, then ask me anything about your monthly budget, savings rate, SIPs, or expenses.' }
+          ]
+        };
+      }
+
+      function loadState() {
+        const base = createDefaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mm_planner_complete_v1');
+          if (!raw) return base;
+          const p = JSON.parse(raw);
+          const mergedSav = Array.isArray(p.savingsAccounts) && p.savingsAccounts.length ? p.savingsAccounts : base.savingsAccounts;
+          if (!mergedSav.some((a) => a.id === 'acc_gold' || /gold/i.test(a.name))) {
+            mergedSav.push({ id: 'acc_gold', name: 'Gold Savings (Jewellery / SGB / ETF)', balance: 120000, target: 300000, purpose: 'Auto-synced with Gold Investments & Expenses' });
+          }
+          const mergedPf = Array.isArray(p.portfolioHoldings) && p.portfolioHoldings.length >= 4 ? p.portfolioHoldings : base.portfolioHoldings;
+          return {
+            ...base,
+            ...p,
+            fixedSalaries: { ...base.fixedSalaries, ...(p.fixedSalaries || {}) },
+            salaries: {
+              Mahesh: Array.isArray(p.salaries?.Mahesh) ? p.salaries.Mahesh : base.salaries.Mahesh,
+              Maha: Array.isArray(p.salaries?.Maha) ? p.salaries.Maha : base.salaries.Maha
+            },
+            savingsAccounts: mergedSav,
+            savingsByMonth: { ...base.savingsByMonth, ...(p.savingsByMonth || {}) },
+            expensesByMonth: { ...base.expensesByMonth, ...(p.expensesByMonth || {}) },
+            investmentsByMonth: { ...base.investmentsByMonth, ...(p.investmentsByMonth || {}) },
+            portfolioHoldings: mergedPf,
+            assetGoals: Array.isArray(p.assetGoals) ? p.assetGoals : base.assetGoals,
+            newHomeItems: Array.isArray(p.newHomeItems) ? p.newHomeItems : base.newHomeItems,
+            insurancePolicies: Array.isArray(p.insurancePolicies) ? p.insurancePolicies : base.insurancePolicies,
+            calculators: {
+              emi: { ...base.calculators.emi, ...(p.calculators?.emi || {}) },
+              prepay: { ...base.calculators.prepay, ...(p.calculators?.prepay || {}) },
+              sip: { ...base.calculators.sip, ...(p.calculators?.sip || {}) },
+              lumpsum: { ...base.calculators.lumpsum, ...(p.calculators?.lumpsum || {}) },
+              tax: { ...base.calculators.tax, ...(p.calculators?.tax || {}) }
+            },
+            aiConfig: { ...base.aiConfig, ...(p.aiConfig || {}) },
+            aiChat: Array.isArray(p.aiChat) && p.aiChat.length ? p.aiChat : base.aiChat
+          };
+        } catch (err) {
+          return base;
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) { console.warn('saveState failed:', err); }
+      }
+
+      function syncGoldDelta(deltaAmt) {
+        const d = Number(deltaAmt) || 0;
+        if (d === 0) return;
+        const goldAcc = (state.savingsAccounts || []).find((a) => a.id === 'acc_gold' || /gold/i.test(a.name));
+        if (goldAcc) goldAcc.balance = Math.max(0, (Number(goldAcc.balance) || 0) + d);
+        const goldGoal = (state.assetGoals || []).find((g) => /gold/i.test(g.name));
+        if (goldGoal) goldGoal.saved = Math.max(0, (Number(goldGoal.saved) || 0) + d);
+      }
+
+      function ensureMonthData(monthLabel) {
+        if (!state.expensesByMonth[monthLabel]) state.expensesByMonth[monthLabel] = [];
+        if (!state.investmentsByMonth[monthLabel]) state.investmentsByMonth[monthLabel] = [];
+        if (!state.savingsByMonth[monthLabel]) {
+          state.savingsByMonth[monthLabel] = {
+            axis: Number(state.savingsAccounts[0]?.balance) || 200000,
+            hdfc: Number(state.savingsAccounts[1]?.balance) || 125000,
+            gold: Number(state.savingsAccounts.find((a) => a.id === 'acc_gold')?.balance) || 120000,
+            note: `${monthLabel} savings snapshot`
+          };
+        }
+        ['Mahesh', 'Maha'].forEach((member) => {
+          const arr = state.salaries[member] || [];
+          if (!arr.some((x) => x.month === monthLabel)) {
+            arr.push({
+              id: `sal_${member}_${monthLabel.replace(/\s+/g, '_')}`,
+              month: monthLabel,
+              amount: Number(state.fixedSalaries[member]) || 0,
+              status: getStatusForMonth(monthLabel),
+              note: 'Fixed Base',
+              isCustom: false
+            });
+          }
+        });
+      }
+
+      function formatINR(val) {
+        const n = Number(val);
+        return '₹' + (Number.isFinite(n) ? Math.round(n) : 0).toLocaleString('en-IN');
+      }
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const stack = document.getElementById('toastStack');
+        if (!stack) return;
+        const item = document.createElement('div');
+        item.className = 'toast-item';
+        item.textContent = msg;
+        stack.appendChild(item);
+        setTimeout(() => { item.style.opacity = '0'; item.style.transition = 'opacity 0.2s ease'; setTimeout(() => item.remove(), 220); }, 2200);
+      }
+
+      function openModal(html) {
+        const bd = document.getElementById('modalBackdrop');
+        const card = document.getElementById('modalCard');
+        if (!bd || !card) return;
+        card.innerHTML = html;
+        bd.classList.add('open');
+      }
+
+      function closeModal() {
+        const bd = document.getElementById('modalBackdrop');
+        const card = document.getElementById('modalCard');
+        if (!bd || !card) return;
+        bd.classList.remove('open');
+        card.innerHTML = '';
+      }
+
+      function applyTheme() {
+        const isLight = state.theme === 'light';
+        document.documentElement.classList.toggle('dark', !isLight);
+        const lbl = document.getElementById('themeToggleLabel');
+        if (lbl) lbl.textContent = isLight ? '🌙 Dark Glass' : '☀️ Light Glass';
+        const fontCss = FONT_MAP[state.fontStyle] || FONT_MAP.system;
+        document.documentElement.style.setProperty('--app-font', fontCss);
+      }
+
+      function getMonthSalaryTotal(m) {
+        const m1 = (state.salaries.Mahesh || []).find((s) => s.month === m)?.amount ?? state.fixedSalaries.Mahesh;
+        const m2 = (state.salaries.Maha || []).find((s) => s.month === m)?.amount ?? state.fixedSalaries.Maha;
+        return (Number(m1) || 0) + (Number(m2) || 0);
+      }
+      function getMemberFYTotal(member) {
+        return getMonthsForFY(state.fy).reduce((sum, m) => {
+          const item = (state.salaries[member] || []).find((s) => s.month === m);
+          return sum + (item ? Number(item.amount) || 0 : Number(state.fixedSalaries[member]) || 0);
+        }, 0);
+      }
+      function getTotalSavings() { return (state.savingsAccounts || []).reduce((s, a) => s + (Number(a.balance) || 0), 0); }
+      function getMonthExpensesTotal(m) { return (state.expensesByMonth[m] || []).reduce((s, r) => s + (Number(r.amount) || 0), 0); }
+      function getMonthInvestmentsTotal(m) { return (state.investmentsByMonth[m] || []).reduce((s, r) => s + (Number(r.amount) || 0), 0); }
+      function getMonthSavingsSnap(m) {
+        const snap = state.savingsByMonth[m];
+        if (snap) {
+          const axis = Number(snap.axis) || 0;
+          const hdfc = Number(snap.hdfc) || 0;
+          const gold = Number(snap.gold) || 0;
+          return { axis, hdfc, gold, total: axis + hdfc + gold, note: snap.note || `${m} snapshot` };
+        }
+        return {
+          axis: Number(state.savingsAccounts[0]?.balance) || 0,
+          hdfc: Number(state.savingsAccounts[1]?.balance) || 0,
+          gold: Number(state.savingsAccounts.find((a) => a.id === 'acc_gold')?.balance) || 0,
+          total: getTotalSavings(),
+          note: 'Current total'
+        };
+      }
+
+      function renderSearchBox() {
+        const box = document.getElementById('searchResultsBox');
+        if (!box) return;
+        const q = (state.searchQuery || '').trim().toLowerCase();
+        if (!q) { box.innerHTML = ''; return; }
+        const hits = [];
+        Object.entries(state.expensesByMonth || {}).forEach(([m, list]) => {
+          (list || []).forEach((r) => { if (`${r.expense} ${r.person} ${r.remarks} ${m}`.toLowerCase().includes(q)) hits.push({ tag: 'Expense', label: `${r.expense} (${r.person}) — ${formatINR(r.amount)} • ${m}`, jump: `exp:${m}` }); });
+        });
+        Object.entries(state.investmentsByMonth || {}).forEach(([m, list]) => {
+          (list || []).forEach((r) => { if (`${r.invest} ${r.company} ${r.remarks} ${m}`.toLowerCase().includes(q)) hits.push({ tag: 'Invest', label: `${r.invest} (${r.company}) — ${formatINR(r.amount)} • ${m}`, jump: `inv:${m}` }); });
+        });
+        (state.portfolioHoldings || []).forEach((h) => { if (`${h.name} ${h.type} ${h.category}`.toLowerCase().includes(q)) hits.push({ tag: 'Portfolio', label: `${h.name} — ${formatINR(h.current)}`, jump: 'sec:portfolio' }); });
+        (state.assetGoals || []).forEach((g) => { if (`${g.name} ${g.note}`.toLowerCase().includes(q)) hits.push({ tag: 'Goal', label: `${g.name} (${formatINR(g.saved)} / ${formatINR(g.target)})`, jump: 'sec:goals' }); });
+        (state.insurancePolicies || []).forEach((p) => { if (`${p.policyName} ${p.insurer} ${p.category} ${p.remarks}`.toLowerCase().includes(q)) hits.push({ tag: 'Insurance', label: `${p.policyName} (${p.insurer})`, jump: 'sec:insurance' }); });
+
+        box.innerHTML = `
+          <div class="glass-panel" style="margin-top:14px; padding:12px 16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:0.82rem;">Search Matches (${hits.length})</strong>
+              <button type="button" data-action="clear-search" class="btn btn-sm">Clear</button>
+            </div>
+            ${hits.length === 0 ? `<div style="font-size:0.8rem; color:var(--text-muted);">No matching items found.</div>` :
+              `<div style="display:flex; flex-wrap:wrap; gap:8px;">${hits.slice(0, 10).map((h) => `<button type="button" data-search-jump="${esc(h.jump)}" class="btn btn-sm"><span class="badge badge-purple">${esc(h.tag)}</span><span>${esc(h.label)}</span></button>`).join('')}</div>`}
+          </div>`;
+      }
+
+      function renderDashboard() {
+        const { currentMonthLabel } = getPresentInfo();
+        const activeMonth = state.selectedMonth || currentMonthLabel;
+        ensureMonthData(activeMonth);
+
+        const salaryNow = getMonthSalaryTotal(activeMonth);
+        const totalSav = getTotalSavings();
+        const expNow = getMonthExpensesTotal(activeMonth);
+        const invNow = getMonthInvestmentsTotal(activeMonth);
+
+        const pf = state.portfolioHoldings || [];
+        const pfInvested = pf.reduce((s, h) => s + (Number(h.invested) || 0), 0);
+        const pfCurrent = pf.reduce((s, h) => s + (Number(h.current) || 0), 0);
+        const pfGain = pfCurrent - pfInvested;
+        const pfMf = pf.filter((h) => h.type === 'Mutual Fund').reduce((s, h) => s + (Number(h.current) || 0), 0);
+        const pfSt = pf.filter((h) => h.type === 'Indian Stock').reduce((s, h) => s + (Number(h.current) || 0), 0);
+        const mfPct = pfCurrent > 0 ? Math.round((pfMf / pfCurrent) * 100) : 0;
+        const stPct = pfCurrent > 0 ? 100 - mfPct : 0;
+
+        const trendMonths = getRollingTrendMonths();
+        trendMonths.forEach((tm) => ensureMonthData(tm.fullMonth));
+        const series = trendMonths.map((tm) => ({ ...tm, salary: getMonthSalaryTotal(tm.fullMonth), savings: getMonthSavingsSnap(tm.fullMonth).total, expenses: getMonthExpensesTotal(tm.fullMonth) }));
+
+        const maxVal = Math.max(100000, ...series.flatMap((s) => [s.salary, s.savings, s.expenses]));
+        const W = 680, H = 225, padL = 56, padR = 20, padT = 18, padB = 38;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const groupW = plotW / series.length;
+        const barW = Math.max(10, Math.min(20, (groupW - 18) / 3));
+        const toY = (v) => padT + plotH - (v / maxVal) * plotH;
+        const toH = (v) => Math.max(2, (v / maxVal) * plotH);
+
+        const expList = state.expensesByMonth[currentMonthLabel] || [];
+        const expTotalForDonut = expList.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+        const donutColors = ['#9333ea', '#e11d48', '#34d399', '#f59e0b', '#38bdf8', '#f472b6', '#a78bfa'];
+        const R = 64, CX = 86, CY = 86, C = 2 * Math.PI * R;
+        let cum = 0;
+        const donutSlices = expList.length && expTotalForDonut > 0 ? expList.slice(0, 7).map((item, idx) => {
+          const val = Number(item.amount) || 0;
+          const pct = val / expTotalForDonut;
+          const dash = pct * C;
+          const offset = -cum * C;
+          cum += pct;
+          return { label: item.expense, amount: val, pct: Math.round(pct * 100), color: donutColors[idx % donutColors.length], dash, offset };
+        }) : [];
+
+        return `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Analysis Reports</h1>
+              <p class="page-sub">Today: <strong>December 17, 2026</strong> • Active Period: <strong>${esc(activeMonth)}</strong> (${esc(state.fy)})</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" data-nav="expenses" class="btn">View Expenses</button>
+              <button type="button" data-nav="savings" class="btn btn-gradient">Manage Savings</button>
+            </div>
+          </div>
+
+          <div class="grid-5" style="margin-bottom:20px;">
+            <div class="glass-panel glass-hover card">
+              <div style="display:flex; justify-content:space-between; align-items:center;"><span class="kpi-label">Monthly Salary</span><button type="button" data-dash-edit="salary" class="btn btn-sm">✎ Edit</button></div>
+              <div class="kpi-val">${formatINR(salaryNow)}</div>
+              <div class="kpi-meta">${esc(activeMonth)} • Combined</div>
+            </div>
+            <div class="glass-panel glass-hover card">
+              <div style="display:flex; justify-content:space-between; align-items:center;"><span class="kpi-label">Total Savings</span><button type="button" data-dash-edit="savings" class="btn btn-sm">✎ Edit</button></div>
+              <div class="kpi-val" style="color:#34d399;">${formatINR(totalSav)}</div>
+              <div class="kpi-meta">${state.savingsAccounts.length} active accounts</div>
+            </div>
+            <div class="glass-panel glass-hover card">
+              <div style="display:flex; justify-content:space-between; align-items:center;"><span class="kpi-label">Expenses</span><button type="button" data-dash-edit="expenses" class="btn btn-sm">Open →</button></div>
+              <div class="kpi-val" style="color:#fb7185;">${formatINR(expNow)}</div>
+              <div class="kpi-meta">${esc(activeMonth)}</div>
+            </div>
+            <div class="glass-panel glass-hover card">
+              <div style="display:flex; justify-content:space-between; align-items:center;"><span class="kpi-label">Investments</span><button type="button" data-dash-edit="investments" class="btn btn-sm">Open →</button></div>
+              <div class="kpi-val" style="color:#c084fc;">${formatINR(invNow)}</div>
+              <div class="kpi-meta">${esc(activeMonth)} SIPs</div>
+            </div>
+            <div class="glass-panel glass-hover card">
+              <div style="display:flex; justify-content:space-between; align-items:center;"><span class="kpi-label">Active Goals</span><button type="button" data-nav="goals" class="btn btn-sm">Open →</button></div>
+              <div class="kpi-val">${state.assetGoals.length} Goals</div>
+              <div class="kpi-meta">${state.newHomeItems.filter((i) => i.done).length}/${state.newHomeItems.length} New Home done</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:20px;">
+            <div class="glass-panel card">
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+                <div><h2 style="font-size:1.05rem; font-weight:800;">6-Month Cashflow (Bar Chart)</h2><p style="font-size:0.78rem; color:var(--text-secondary);">Tap any month to open Expenses</p></div>
+                <div style="display:flex; gap:12px; font-size:0.76rem; font-weight:700;"><span style="color:#a855f7;">■ Salary</span><span style="color:#34d399;">■ Savings</span><span style="color:#fb7185;">■ Expenses</span></div>
+              </div>
+              <div style="width:100%; overflow-x:auto;">
+                <svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:500px; height:auto; display:block;">
+                  ${[0, 0.5, 1].map((t) => { const y = padT + plotH * (1 - t); return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(168,85,247,0.18)" stroke-dasharray="4 4" /><text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--text-muted)" font-size="10" font-weight="600">₹${Math.round((maxVal * t) / 1000)}k</text>`; }).join('')}
+                  ${series.map((s, i) => { const gx = padL + i * groupW + (groupW - barW * 3 - 8) / 2; const cx = padL + i * groupW + groupW / 2; return `<g data-jump-exp="${esc(s.fullMonth)}" style="cursor:pointer;"><rect x="${gx}" y="${toY(s.salary)}" width="${barW}" height="${toH(s.salary)}" rx="4" fill="#a855f7" /><rect x="${gx + barW + 4}" y="${toY(s.savings)}" width="${barW}" height="${toH(s.savings)}" rx="4" fill="#34d399" /><rect x="${gx + (barW + 4) * 2}" y="${toY(s.expenses)}" width="${barW}" height="${toH(s.expenses)}" rx="4" fill="#fb7185" /><text x="${cx}" y="${H - 12}" text-anchor="middle" fill="${s.isCurrent ? '#fb7185' : 'var(--text-secondary)'}" font-size="11" font-weight="${s.isCurrent ? '800' : '600'}">${s.short} '${s.yrShort}${s.isCurrent ? ' •' : ''}</text></g>`; }).join('')}
+                </svg>
+              </div>
+            </div>
+
+            <div class="glass-panel card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+                <div><h2 style="font-size:1.05rem; font-weight:800;">Expense Split (Circle Chart)</h2><p style="font-size:0.78rem; color:var(--text-secondary);">Current Month: <strong>${esc(currentMonthLabel)}</strong></p></div>
+                <button type="button" data-jump-exp="${esc(currentMonthLabel)}" class="btn btn-sm">Open Expenses →</button>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:20px;">
+                <svg viewBox="0 0 172 172" style="width:172px; height:172px; flex-shrink:0;">
+                  <circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="rgba(147,51,234,0.18)" stroke-width="22" />
+                  ${donutSlices.map((sl) => `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${sl.color}" stroke-width="22" stroke-dasharray="${sl.dash} ${C}" stroke-dashoffset="${sl.offset}" transform="rotate(-90 ${CX} ${CY})" />`).join('')}
+                  <text x="${CX}" y="${CY - 5}" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="700">TOTAL</text>
+                  <text x="${CX}" y="${CY + 13}" text-anchor="middle" fill="var(--text-primary)" font-size="13" font-weight="800">${formatINR(expTotalForDonut)}</text>
+                </svg>
+                <div style="flex:1; min-width:150px; display:flex; flex-direction:column; gap:7px;">
+                  ${donutSlices.length === 0 ? `<div style="font-size:0.82rem; color:var(--text-muted);">No expenses in ${esc(currentMonthLabel)} yet.</div>` :
+                    donutSlices.map((sl) => `<div style="display:flex; align-items:center; justify-content:space-between; font-size:0.8rem;"><span style="display:flex; align-items:center; gap:7px;"><span style="width:10px; height:10px; border-radius:50%; background:${sl.color}; display:inline-block;"></span><strong>${esc(sl.label)}</strong></span><span style="color:var(--text-secondary); font-weight:700;">${sl.pct}% • ${formatINR(sl.amount)}</span></div>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel card" style="margin-bottom:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <div><h2 style="font-size:1.05rem; font-weight:800;">💼 Portfolio Allocation Snapshot</h2><p style="font-size:0.78rem; color:var(--text-secondary);">Mutual Funds &amp; Indian Stocks (${pf.length} holdings)</p></div>
+              <button type="button" data-nav="portfolio" class="btn btn-sm btn-gradient">Open Portfolio →</button>
+            </div>
+            <div class="grid-3" style="margin-bottom:12px;">
+              <div><div class="kpi-label">Portfolio Value</div><div class="kpi-val">${formatINR(pfCurrent)}</div></div>
+              <div><div class="kpi-label">Total Invested</div><div class="kpi-val">${formatINR(pfInvested)}</div></div>
+              <div><div class="kpi-label">Overall Gain</div><div class="kpi-val" style="color:${pfGain >= 0 ? '#34d399' : '#fb7185'};">${pfGain >= 0 ? '+' : ''}${formatINR(pfGain)}</div></div>
+            </div>
+            <div class="progress-track" style="height:12px; display:flex;">
+              <div style="width:${mfPct}%; background:#9333ea; height:100%;"></div>
+              <div style="width:${stPct}%; background:#34d399; height:100%;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700;">
+              <span style="color:#c084fc;">■ Mutual Funds: ${mfPct}% (${formatINR(pfMf)})</span>
+              <span style="color:#34d399;">■ Indian Stocks: ${stPct}% (${formatINR(pfSt)})</span>
+            </div>
+          </div>
+
+          <div class="glass-panel card" style="margin-bottom:20px;">
+            <div style="font-size:0.84rem; font-weight:800; margin-bottom:10px;">Quick Jump by Month</div>
+            <div class="grid-6">
+              ${series.map((s) => `<div class="glass-panel" style="padding:10px; border-radius:12px; ${s.isCurrent ? 'border-color:rgba(225,29,72,0.55);' : ''}"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><strong style="font-size:0.8rem;">${s.short} '${s.yrShort}</strong>${s.isCurrent ? '<span class="badge badge-rose">NOW</span>' : ''}</div><div style="font-size:0.74rem; color:var(--text-secondary); margin-bottom:8px;"><div>Exp: <strong>${formatINR(s.expenses)}</strong></div><div>Sav: <strong>${formatINR(s.savings)}</strong></div></div><div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;"><button type="button" data-jump-exp="${esc(s.fullMonth)}" class="btn btn-sm btn-gradient">Exp</button><button type="button" data-jump-sav="${esc(s.fullMonth)}" class="btn btn-sm">Sav</button></div></div>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="glass-panel card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;"><h3 style="font-size:1rem; font-weight:800;">Savings Accounts Snapshot</h3><button type="button" data-nav="savings" class="btn btn-sm">Open Savings →</button></div>
+              ${state.savingsAccounts.map((acc) => { const pct = Math.min(100, Math.round(((Number(acc.balance) || 0) / Math.max(1, Number(acc.target) || 1)) * 100)); return `<div style="margin-bottom:14px;"><div style="display:flex; justify-content:space-between; font-size:0.88rem; font-weight:700;"><span>${esc(acc.name)}</span><span>${formatINR(acc.balance)}</span></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-muted);"><span>${esc(acc.purpose)}</span><span>${pct}% of ${formatINR(acc.target)}</span></div></div>`; }).join('')}
+            </div>
+            <div class="glass-panel card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;"><h3 style="font-size:1rem; font-weight:800;">NEW HOME Checklist Preview</h3><button type="button" data-nav="goals" class="btn btn-sm">Open Goals →</button></div>
+              <div style="display:flex; flex-direction:column; gap:9px;">
+                ${state.newHomeItems.map((item, idx) => `<label style="display:flex; align-items:center; justify-content:space-between; padding:8px 11px; border-radius:10px; border:1px solid var(--glass-border); cursor:pointer;"><span style="display:flex; align-items:center; gap:9px; font-size:0.86rem; font-weight:600; ${item.done ? 'text-decoration:line-through; opacity:0.6;' : ''}"><input type="checkbox" class="tick-box" data-toggle-home="${esc(item.id)}" ${item.done ? 'checked' : ''} /><span>${idx + 1}. ${esc(item.title)}</span></span><span style="font-size:0.78rem; color:var(--text-secondary); font-weight:700;">${formatINR(item.cost)}</span></label>`).join('')}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      function renderSalary() {
+        const { currentMonthLabel } = getPresentInfo();
+        const fyMonths = getMonthsForFY(state.fy);
+        const member = state.salaryMember;
+        if (member === 'Combined') {
+          const annualCombined = getMemberFYTotal('Mahesh') + getMemberFYTotal('Maha');
+          return `<div class="page-header"><div><h1 class="page-title">Monthly Salary — Joint / Combined</h1><p class="page-sub">Combined Household Income (${esc(state.fy)}): <strong>${formatINR(annualCombined)}</strong></p></div></div>
+            <div class="pills-row">${['Mahesh', 'Maha', 'Combined'].map((tab) => `<button type="button" data-sal-tab="${tab}" class="pill-btn ${member === tab ? 'active' : ''}">${tab === 'Combined' ? 'Joint / Combined' : tab}</button>`).join('')}</div>
+            <div class="grid-3">${fyMonths.map((m) => { const isNow = m === currentMonthLabel; const total = getMonthSalaryTotal(m); const status = getStatusForMonth(m); return `<div class="glass-panel glass-hover card" style="${isNow ? 'border-color:rgba(225,29,72,0.55);' : ''}"><div style="display:flex; justify-content:space-between; align-items:center;"><strong style="font-size:0.95rem;">${esc(m)}</strong><div style="display:flex; gap:6px; align-items:center;">${isNow ? '<span class="badge badge-rose">NOW</span>' : ''}<span class="badge ${status === 'Credited' ? 'badge-green' : status === 'Expected' ? 'badge-amber' : 'badge-purple'}">${status}</span></div></div><div class="kpi-val" style="margin-top:10px;">${formatINR(total)}</div><div class="kpi-meta">Mahesh + Maha Combined</div></div>`; }).join('')}</div>`;
+        }
+        const fixedBase = Number(state.fixedSalaries[member]) || 0;
+        const list = fyMonths.map((m, idx) => {
+          const found = (state.salaries[member] || []).find((x) => x.month === m);
+          if (found) return found;
+          const created = { id: `sal_${member}_${m.replace(/\s+/g, '_')}_${idx}`, month: m, amount: fixedBase, status: getStatusForMonth(m), note: 'Fixed Base', isCustom: false };
+          state.salaries[member].push(created);
+          return created;
+        });
+        return `<div class="page-header"><div><h1 class="page-title">Monthly Salary — ${esc(member)}</h1><p class="page-sub">${esc(state.fy)} Annual Total: <strong>${formatINR(getMemberFYTotal(member))}</strong></p></div></div>
+          <div class="pills-row">${['Mahesh', 'Maha', 'Combined'].map((tab) => `<button type="button" data-sal-tab="${tab}" class="pill-btn ${member === tab ? 'active' : ''}">${tab === 'Combined' ? 'Joint / Combined' : tab}</button>`).join('')}</div>
+          <div class="glass-panel card" style="margin-bottom:20px;"><div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;"><div><h2 style="font-size:0.98rem; font-weight:800;">Fixed Base Monthly Salary (${esc(member)})</h2><p style="font-size:0.78rem; color:var(--text-secondary);">Set once and apply across months automatically</p></div><div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;"><input id="fixedBaseInput" type="number" min="0" value="${fixedBase}" class="glass-input" style="width:150px; font-weight:700;" /><button type="button" data-action="apply-fixed-unedited" class="btn btn-gradient">Apply to Unedited Months</button><button type="button" data-action="override-all-months" class="btn">Override All Months</button></div></div></div>
+          <div class="grid-3">${list.map((item) => { const isNow = item.month === currentMonthLabel; return `<div class="glass-panel glass-hover card" style="${isNow ? 'border-color:rgba(225,29,72,0.55);' : ''}"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><strong style="font-size:0.95rem;">${esc(item.month)}</strong><div style="display:flex; gap:5px; align-items:center;">${isNow ? '<span class="badge badge-rose">NOW</span>' : ''}<span class="badge ${item.status === 'Credited' ? 'badge-green' : item.status === 'Expected' ? 'badge-amber' : 'badge-purple'}">${esc(item.status)}</span></div></div><div class="kpi-val" style="margin-top:10px;">${formatINR(item.amount)}</div><div class="kpi-meta" style="margin-bottom:12px;">${item.isCustom ? `<span class="badge badge-amber">Custom</span> ${esc(item.note)}` : 'Fixed Base'}</div><div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" data-edit-sal="${esc(item.id)}" class="btn btn-sm">✎ Edit</button>${item.isCustom ? `<button type="button" data-reset-sal="${esc(item.id)}" class="btn btn-sm">Reset to Fixed</button>` : ''}</div></div>`; }).join('')}</div>`;
+      }
+
+      function renderSavings() {
+        const { currentMonthLabel } = getPresentInfo();
+        const fyMonths = getMonthsForFY(state.fy);
+        return `<div class="page-header"><div><h1 class="page-title">Savings Accounts &amp; Gold Savings</h1><p class="page-sub">Combined Total Savings: <strong>${formatINR(getTotalSavings())}</strong> • Gold syncs automatically when marked Paid / Done</p></div><button type="button" data-action="open-add-account" class="btn btn-gradient">+ Add Account</button></div>
+          <div class="grid-3" style="margin-bottom:24px;">
+            ${state.savingsAccounts.map((acc) => { const pct = Math.min(100, Math.round(((Number(acc.balance) || 0) / Math.max(1, Number(acc.target) || 1)) * 100)); return `<div class="glass-panel glass-hover card"><div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;"><div><h2 style="font-size:1rem; font-weight:800;">${esc(acc.name)}</h2><div class="kpi-meta">${esc(acc.purpose)}</div></div><div style="text-align:right;"><div style="font-size:1.25rem; font-weight:800;">${formatINR(acc.balance)}</div><div class="kpi-meta">Target: ${formatINR(acc.target)}</div></div></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px;"><span style="font-size:0.78rem; font-weight:700; color:var(--text-secondary);">${pct}%</span><div style="display:flex; gap:6px; flex-wrap:wrap;"><button type="button" data-deposit-acc="${esc(acc.id)}" class="btn btn-sm btn-gradient">+ Deposit</button><button type="button" data-edit-acc="${esc(acc.id)}" class="btn btn-sm">✎ Edit</button><button type="button" data-del-acc="${esc(acc.id)}" class="btn btn-sm btn-danger">✕</button></div></div></div>`; }).join('')}
+          </div>
+          <div class="glass-panel card"><h3 style="font-size:1rem; font-weight:800; margin-bottom:4px;">Monthly Savings Snapshot (${esc(state.fy)})</h3><p style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:14px;">Edit monthly balances across Axis, HDFC &amp; Gold</p><div class="grid-3">${fyMonths.map((m) => { const snap = getMonthSavingsSnap(m); const isNow = m === currentMonthLabel; return `<div class="glass-panel" style="padding:12px; border-radius:12px; ${isNow ? 'border-color:rgba(225,29,72,0.55);' : ''}"><div style="display:flex; justify-content:space-between; align-items:center;"><strong style="font-size:0.86rem;">${esc(m)}</strong><div style="display:flex; gap:6px; align-items:center;">${isNow ? '<span class="badge badge-rose">NOW</span>' : ''}<button type="button" data-edit-sav-snap="${esc(m)}" class="btn btn-sm">✎ Edit</button></div></div><div style="font-size:1.1rem; font-weight:800; margin-top:6px;">${formatINR(snap.total)}</div><div class="kpi-meta">Axis: ${formatINR(snap.axis)} • HDFC: ${formatINR(snap.hdfc)} • Gold: ${formatINR(snap.gold)}</div></div>`; }).join('')}</div></div>`;
+      }
+
+      function renderExpenses() {
+        const { currentMonthLabel } = getPresentInfo();
+        const fyMonths = getMonthsForFY(state.fy);
+        const activeMonth = fyMonths.includes(state.selectedMonth) ? state.selectedMonth : currentMonthLabel;
+        ensureMonthData(activeMonth);
+        const rows = state.expensesByMonth[activeMonth] || [];
+        const total = getMonthExpensesTotal(activeMonth);
+        const doneCount = rows.filter((r) => r.done).length;
+        return `<div class="page-header"><div><h1 class="page-title">Monthly Expenses — ${esc(activeMonth.toUpperCase())}</h1><p class="page-sub">Total: <strong>${formatINR(total)}</strong> • Completed: <strong>${doneCount}/${rows.length}</strong></p></div><div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" data-action="open-copy-expenses" class="btn">⧉ Copy from Past Month</button><button type="button" data-action="open-add-expense" class="btn btn-gradient">+ Add Expense</button></div></div>
+          <div class="pills-row">${fyMonths.map((m) => `<button type="button" data-jump-exp="${esc(m)}" class="pill-btn ${activeMonth === m ? 'active' : ''}">${esc(m.replace(' 20', " '"))}${m === currentMonthLabel ? ' • NOW' : ''}</button>`).join('')}</div>
+          <div class="glass-panel table-wrap"><table><thead><tr><th>Expense</th><th>Person</th><th>Amount</th><th>Status</th><th>Remarks / Comments</th><th style="text-align:center;">Done</th><th>Actions</th></tr></thead><tbody>
+            ${rows.length === 0 ? `<tr><td colspan="7" style="text-align:center; padding:26px; color:var(--text-muted);">No expenses recorded for ${esc(activeMonth)}.</td></tr>` :
+              rows.map((r) => `<tr><td><strong>${esc(r.expense)}</strong></td><td>${esc(r.person)}</td><td><strong>${formatINR(r.amount)}</strong></td><td><button type="button" data-toggle-exp-status="${esc(r.id)}" class="badge ${r.status === 'Paid' ? 'badge-green' : 'badge-amber'}" style="cursor:pointer;">${esc(r.status)}</button></td><td><input type="text" data-exp-remark="${esc(r.id)}" value="${esc(r.remarks || '')}" placeholder="Add comment..." class="glass-input" style="width:100%; min-width:155px; padding:5px 9px; font-size:0.8rem;" /></td><td style="text-align:center;"><input type="checkbox" class="tick-box" data-exp-done="${esc(r.id)}" ${r.done ? 'checked' : ''} /></td><td><div style="display:flex; gap:6px;"><button type="button" data-edit-exp="${esc(r.id)}" class="btn btn-sm">✎ Edit</button><button type="button" data-del-exp="${esc(r.id)}" class="btn btn-sm btn-danger">✕</button></div></td></tr>`).join('')}
+          </tbody></table></div>`;
+      }
+
+      function renderInvestments() {
+        const { currentMonthLabel } = getPresentInfo();
+        const fyMonths = getMonthsForFY(state.fy);
+        const activeMonth = fyMonths.includes(state.selectedMonth) ? state.selectedMonth : currentMonthLabel;
+        ensureMonthData(activeMonth);
+        const rows = state.investmentsByMonth[activeMonth] || [];
+        const total = getMonthInvestmentsTotal(activeMonth);
+        const doneCount = rows.filter((r) => r.done).length;
+        return `<div class="page-header"><div><h1 class="page-title">Monthly Investments — ${esc(activeMonth.toUpperCase())}</h1><p class="page-sub">Total: <strong>${formatINR(total)}</strong> • Completed: <strong>${doneCount}/${rows.length}</strong></p></div><button type="button" data-action="open-add-inv" class="btn btn-gradient">+ Add Monthly Invest</button></div>
+          <div class="pills-row">${fyMonths.map((m) => `<button type="button" data-search-jump="inv:${esc(m)}" class="pill-btn ${activeMonth === m ? 'active' : ''}">${esc(m.replace(' 20', " '"))}${m === currentMonthLabel ? ' • NOW' : ''}</button>`).join('')}</div>
+          <div class="glass-panel table-wrap"><table><thead><tr><th>Invest</th><th>Company</th><th>Amount</th><th>Status</th><th>Remarks / Comments</th><th style="text-align:center;">Done</th><th>Actions</th></tr></thead><tbody>
+            ${rows.length === 0 ? `<tr><td colspan="7" style="text-align:center; padding:26px; color:var(--text-muted);">No investments recorded for ${esc(activeMonth)}.</td></tr>` :
+              rows.map((r) => { const st = r.status || (r.done ? 'Paid' : 'Pending'); return `<tr><td><strong>${esc(r.invest)}</strong></td><td>${esc(r.company)}</td><td><strong>${formatINR(r.amount)}</strong></td><td><button type="button" data-toggle-inv-status="${esc(r.id)}" class="badge ${st === 'Paid' ? 'badge-green' : 'badge-amber'}" style="cursor:pointer;">${esc(st)}</button></td><td><input type="text" data-inv-remark="${esc(r.id)}" value="${esc(r.remarks || '')}" placeholder="Add comment..." class="glass-input" style="width:100%; min-width:155px; padding:5px 9px; font-size:0.8rem;" /></td><td style="text-align:center;"><input type="checkbox" class="tick-box" data-inv-done="${esc(r.id)}" ${r.done ? 'checked' : ''} /></td><td><div style="display:flex; gap:6px;"><button type="button" data-edit-inv="${esc(r.id)}" class="btn btn-sm">✎ Edit</button><button type="button" data-del-inv="${esc(r.id)}" class="btn btn-sm btn-danger">✕</button></div></td></tr>`; }).join('')}
+          </tbody></table></div>`;
+      }
+
+      function renderGoals() {
+        const homeDone = state.newHomeItems.filter((i) => i.done).length;
+        const homeEstTotal = state.newHomeItems.reduce((s, i) => s + (Number(i.cost) || 0), 0);
+        return `<div class="page-header"><div><h1 class="page-title">Financial Goals &amp; NEW HOME</h1><p class="page-sub">Track asset milestones and your New Home appliance checklist</p></div><div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" data-action="open-add-home" class="btn">+ Add Home Item</button><button type="button" data-action="open-add-goal" class="btn btn-gradient">+ Add Goal</button></div></div>
+          <div class="grid-2"><div class="glass-panel card"><h2 style="font-size:1.05rem; font-weight:800; margin-bottom:14px;">Asset Goals (${state.assetGoals.length})</h2><div style="display:flex; flex-direction:column; gap:14px;">
+            ${state.assetGoals.map((g) => { const pct = Math.min(100, Math.round(((Number(g.saved) || 0) / Math.max(1, Number(g.target) || 1)) * 100)); return `<div class="glass-panel" style="padding:14px; border-radius:12px;"><div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;"><div><strong style="font-size:0.95rem;">${esc(g.name)}</strong><div class="kpi-meta">${esc(g.note || '')}</div></div><div style="text-align:right;"><strong>${formatINR(g.saved)}</strong><div class="kpi-meta">of ${formatINR(g.target)}</div></div></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px;"><span style="font-size:0.75rem; font-weight:700; color:var(--text-secondary);">${pct}%</span><div style="display:flex; gap:6px; flex-wrap:wrap;"><button type="button" data-fund-goal="${esc(g.id)}" class="btn btn-sm btn-gradient">+ Fund</button><button type="button" data-edit-goal="${esc(g.id)}" class="btn btn-sm">✎ Edit</button><button type="button" data-del-goal="${esc(g.id)}" class="btn btn-sm btn-danger">✕</button></div></div></div>`; }).join('')}
+          </div></div>
+          <div class="glass-panel card"><div style="margin-bottom:14px;"><h2 style="font-size:1.05rem; font-weight:800;">NEW HOME Checklist</h2><p class="kpi-meta">${homeDone}/${state.newHomeItems.length} completed • Est. Total: <strong>${formatINR(homeEstTotal)}</strong></p></div><div style="display:flex; flex-direction:column; gap:10px;">
+            ${state.newHomeItems.map((item, idx) => `<div class="glass-panel" style="padding:10px 12px; border-radius:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;"><label style="display:flex; align-items:center; gap:9px; font-size:0.88rem; font-weight:600; cursor:pointer; ${item.done ? 'text-decoration:line-through; opacity:0.6;' : ''}"><input type="checkbox" class="tick-box" data-toggle-home="${esc(item.id)}" ${item.done ? 'checked' : ''} /><span>${idx + 1}. ${esc(item.title)}</span></label><div style="display:flex; align-items:center; gap:8px;"><strong style="font-size:0.82rem;">${formatINR(item.cost)}</strong><button type="button" data-edit-home="${esc(item.id)}" class="btn btn-sm">✎ Edit</button><button type="button" data-del-home="${esc(item.id)}" class="btn btn-sm btn-danger">✕</button></div></div>`).join('')}
+          </div></div></div>`;
+      }
+
+      function renderInsurance() {
+        const all = state.insurancePolicies || [];
+        const cat = state.insuranceFilter || 'All';
+        const filtered = cat === 'All' ? all : all.filter((p) => p.category === cat);
+        const totalCover = all.reduce((s, p) => s + (Number(p.sumInsured) || 0), 0);
+        const totalPrem = all.reduce((s, p) => s + (Number(p.annualPremium) || 0), 0);
+        const nextDue = [...all].filter((p) => p.renewalDate).sort((a, b) => a.renewalDate.localeCompare(b.renewalDate))[0];
+        return `<div class="page-header"><div><h1 class="page-title">Insurance Protection</h1><p class="page-sub">Mandatory Health, Term Life &amp; Motor policies</p></div><button type="button" data-action="open-add-policy" class="btn btn-gradient">+ Add Policy</button></div>
+          <div class="grid-4" style="margin-bottom:20px;">
+            <div class="glass-panel card"><div class="kpi-label">Active Policies</div><div class="kpi-val">${all.length} Policies</div><div class="kpi-meta">${all.filter((p) => p.done).length} Paid / Done</div></div>
+            <div class="glass-panel card"><div class="kpi-label">Total Sum Insured</div><div class="kpi-val">${formatINR(totalCover)}</div><div class="kpi-meta">Combined Protection</div></div>
+            <div class="glass-panel card"><div class="kpi-label">Annual Premium</div><div class="kpi-val">${formatINR(totalPrem)}</div><div class="kpi-meta">Sec 80C / 80D Eligible</div></div>
+            <div class="glass-panel card"><div class="kpi-label">Next Renewal</div><div class="kpi-val" style="font-size:1.1rem;">${nextDue ? esc(nextDue.renewalDate) : '—'}</div><div class="kpi-meta">${nextDue ? esc(nextDue.policyName) : '—'}</div></div>
+          </div>
+          <div class="pills-row">${['All', 'Health', 'Term Life', 'Motor'].map((c) => `<button type="button" data-ins-cat="${c}" class="pill-btn ${cat === c ? 'active' : ''}">${c === 'Motor' ? 'Motor / Vehicle' : c}</button>`).join('')}</div>
+          <div class="glass-panel table-wrap"><table><thead><tr><th>Policy &amp; Insurer</th><th>Category</th><th>Sum Insured</th><th>Annual Premium</th><th>Renewal</th><th>Remarks</th><th style="text-align:center;">Done</th><th>Actions</th></tr></thead><tbody>
+            ${filtered.map((p) => `<tr><td><div style="font-weight:700;">${esc(p.policyName)}</div><div style="font-size:0.75rem; color:var(--text-muted);">${esc(p.insurer)} • ${esc(p.member)}</div></td><td><span class="badge badge-purple">${esc(p.category)}</span></td><td><strong>${formatINR(p.sumInsured)}</strong></td><td>${formatINR(p.annualPremium)}</td><td style="font-size:0.8rem;">${esc(p.renewalDate || '—')}</td><td><input type="text" data-ins-remark="${esc(p.id)}" value="${esc(p.remarks || '')}" class="glass-input" style="width:100%; min-width:140px; padding:5px 9px; font-size:0.8rem;" /></td><td style="text-align:center;"><input type="checkbox" class="tick-box" data-ins-done="${esc(p.id)}" ${p.done ? 'checked' : ''} /></td><td><div style="display:flex; gap:6px;"><button type="button" data-edit-policy="${esc(p.id)}" class="btn btn-sm">✎ Edit</button><button type="button" data-del-policy="${esc(p.id)}" class="btn btn-sm btn-danger">✕</button></div></td></tr>`).join('')}
+          </tbody></table></div>`;
+      }
+
+      function renderPortfolio() {
+        const all = state.portfolioHoldings || [];
+        const filter = state.portfolioFilter || 'All';
+        const period = state.portfolioPeriod || 'Monthly';
+        const filtered = filter === 'All' ? all : all.filter((h) => h.type === filter);
+        const totalInv = all.reduce((s, h) => s + (Number(h.invested) || 0), 0);
+        const totalCur = all.reduce((s, h) => s + (Number(h.current) || 0), 0);
+        const totalGain = totalCur - totalInv;
+        const gainPct = totalInv > 0 ? ((totalGain / totalInv) * 100).toFixed(2) : '0.00';
+        const mfCur = all.filter((h) => h.type === 'Mutual Fund').reduce((s, h) => s + (Number(h.current) || 0), 0);
+        const stCur = all.filter((h) => h.type === 'Indian Stock').reduce((s, h) => s + (Number(h.current) || 0), 0);
+
+        return `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">💼 Portfolio &amp; Deep Analysis Report</h1>
+              <p class="page-sub">Last Refreshed: <strong>${esc(state.portfolioLastRefreshed || 'Just now')}</strong> • Mutual Funds &amp; Indian Stocks</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" data-action="pf-refresh-live" class="btn">⟳ Refresh Status</button>
+              <button type="button" data-action="open-add-pf" class="btn btn-gradient">+ Add Holding</button>
+            </div>
+          </div>
+
+          <div class="grid-4" style="margin-bottom:20px;">
+            <div class="glass-panel card"><div class="kpi-label">Current Value</div><div class="kpi-val">${formatINR(totalCur)}</div><div class="kpi-meta">${all.length} total holdings</div></div>
+            <div class="glass-panel card"><div class="kpi-label">Total Invested</div><div class="kpi-val">${formatINR(totalInv)}</div><div class="kpi-meta">MF + Indian Stocks</div></div>
+            <div class="glass-panel card"><div class="kpi-label">Overall Gain / Loss</div><div class="kpi-val" style="color:${totalGain >= 0 ? '#34d399' : '#fb7185'};">${totalGain >= 0 ? '+' : ''}${formatINR(totalGain)}</div><div class="kpi-meta">${gainPct}% total return</div></div>
+            <div class="glass-panel card"><div class="kpi-label">Split</div><div class="kpi-val" style="font-size:1rem;">MF ${formatINR(mfCur)}</div><div class="kpi-meta">Stocks ${formatINR(stCur)}</div></div>
+          </div>
+
+          <div class="glass-panel card" style="margin-bottom:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h2 style="font-size:1rem; font-weight:800;">${esc(period)} Status Report</h2>
+              <div style="display:flex; gap:6px;">
+                <button type="button" data-pf-period="Weekly" class="pill-btn ${period === 'Weekly' ? 'active' : ''}">Weekly</button>
+                <button type="button" data-pf-period="Monthly" class="pill-btn ${period === 'Monthly' ? 'active' : ''}">Monthly</button>
+              </div>
+            </div>
+            <div style="font-size:0.84rem; color:var(--text-secondary);">
+              <strong>Portfolio Status:</strong> ${totalGain >= 0 ? '🟢 Profitable' : '🔴 Under Pressure'} •
+              <strong>Hold:</strong> ${all.filter((h) => (h.actionStatus || 'Hold') === 'Hold').length} |
+              <strong>Buy More:</strong> ${all.filter((h) => h.actionStatus === 'Buy More').length} |
+              <strong>Review:</strong> ${all.filter((h) => h.actionStatus === 'Review').length} |
+              <strong>Sell:</strong> ${all.filter((h) => h.actionStatus === 'Sell').length}
+            </div>
+          </div>
+
+          <div class="pills-row">
+            ${['All', 'Mutual Fund', 'Indian Stock'].map((f) => `<button type="button" data-pf-filter="${f}" class="pill-btn ${filter === f ? 'active' : ''}">${f}</button>`).join('')}
+          </div>
+
+          <div class="glass-panel table-wrap">
+            <table>
+              <thead><tr><th>Holding</th><th>Type &amp; Category</th><th>Invested</th><th>Current</th><th>Gain / Loss</th><th>Action / Status</th><th>Actions</th></tr></thead>
+              <tbody>
+                ${filtered.map((h) => {
+                  const gain = (Number(h.current) || 0) - (Number(h.invested) || 0);
+                  const pct = h.invested > 0 ? ((gain / h.invested) * 100).toFixed(1) : '0.0';
+                  const st = h.actionStatus || 'Hold';
+                  const badgeCls = st === 'Hold' ? 'badge-green' : st === 'Review' ? 'badge-amber' : st === 'Sell' ? 'badge-rose' : 'badge-purple';
+                  return `<tr>
+                    <td><strong>${esc(h.name)}</strong></td>
+                    <td><span class="badge ${h.type === 'Mutual Fund' ? 'badge-purple' : 'badge-green'}">${esc(h.type)}</span> <span style="font-size:0.75rem; color:var(--text-muted);">${esc(h.category || '')}</span></td>
+                    <td>${formatINR(h.invested)}</td>
+                    <td><strong>${formatINR(h.current)}</strong></td>
+                    <td style="color:${gain >= 0 ? '#34d399' : '#fb7185'}; font-weight:700;">${gain >= 0 ? '+' : ''}${formatINR(gain)} (${pct}%)</td>
+                    <td><button type="button" data-toggle-pf-status="${esc(h.id)}" class="badge ${badgeCls}" style="cursor:pointer;" title="Click to cycle Hold / Buy More / Review / Sell">${esc(st)}</button></td>
+                    <td><div style="display:flex; gap:6px;"><button type="button" data-edit-pf="${esc(h.id)}" class="btn btn-sm">✎ Edit</button><button type="button" data-del-pf="${esc(h.id)}" class="btn btn-sm btn-danger">✕</button></div></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      function computeCalculators() {
+        const c = state.calculators;
+        const P = Math.max(0, Number(c.emi.principal) || 0);
+        const rM = (Math.max(0, Number(c.emi.rate) || 0) / 12) / 100;
+        const nM = Math.max(1, Math.round((Number(c.emi.years) || 1) * 12));
+        const emiVal = rM === 0 ? P / nM : (P * rM * Math.pow(1 + rM, nM)) / (Math.pow(1 + rM, nM) - 1);
+        const emiTotalPay = emiVal * nM, emiTotalInt = Math.max(0, emiTotalPay - P);
+
+        // Loan Prepayment
+        const outP = Math.max(0, Number(c.prepay?.outstanding) || 0);
+        const prM = (Math.max(0, Number(c.prepay?.rate) || 0) / 12) / 100;
+        const curEmi = Math.max(1, Number(c.prepay?.currentEmi) || 1);
+        const prepayAmt = Math.max(0, Number(c.prepay?.prepayment) || 0);
+        function simTenure(bal, rm, emi) {
+          if (bal <= 0) return { months: 0, interest: 0 };
+          let b = bal, m = 0, intSum = 0;
+          while (b > 0.5 && m < 600) {
+            const interest = b * rm;
+            if (emi <= interest) return { months: 600, interest: intSum };
+            intSum += interest;
+            b = b + interest - emi;
+            m++;
+          }
+          return { months: m, interest: intSum };
+        }
+        const origSim = simTenure(outP, prM, curEmi);
+        const newSim = simTenure(Math.max(0, outP - prepayAmt), prM, curEmi);
+        const monthsSaved = Math.max(0, origSim.months - newSim.months);
+        const interestSaved = Math.max(0, origSim.interest - newSim.interest);
+
+        const sipM = Math.max(0, Number(c.sip.monthly) || 0);
+        const sipR = (Math.max(0, Number(c.sip.rate) || 0) / 12) / 100;
+        const sipN = Math.max(1, Math.round((Number(c.sip.years) || 1) * 12));
+        const sipInvested = sipM * sipN;
+        const sipFV = sipR === 0 ? sipInvested : sipM * (((Math.pow(1 + sipR, sipN) - 1) / sipR) * (1 + sipR));
+        const sipGain = Math.max(0, sipFV - sipInvested);
+
+        const lumpP = Math.max(0, Number(c.lumpsum.amount) || 0);
+        const lumpR = (Math.max(0, Number(c.lumpsum.rate) || 0) / 100);
+        const lumpY = Math.max(1, Number(c.lumpsum.years) || 1);
+        const lumpFV = lumpP * Math.pow(1 + lumpR, lumpY), lumpGain = Math.max(0, lumpFV - lumpP);
+
+        // Indian Income Tax (FY 2026-27): New vs Old Regime
+        const t = c.tax || {};
+        const prof = t.profile || 'Mahesh';
+        const recordedSalary = prof === 'Combined' ? getMemberFYTotal('Mahesh') + getMemberFYTotal('Maha') : getMemberFYTotal(prof);
+        const grossSalary = t.grossOverride !== '' && Number(t.grossOverride) > 0 ? Number(t.grossOverride) : recordedSalary;
+        const grossTotal = grossSalary + (Number(t.otherIncome) || 0);
+        const empNPS = Math.max(0, Number(t.employerNPS) || 0);
+
+        const newStdDed = Math.min(75000, grossSalary);
+        const newTaxable = Math.max(0, grossTotal - newStdDed - empNPS);
+        function calcNewSlab(inc) {
+          if (inc <= 400000) return 0;
+          let tax = 0, prev = 400000;
+          const slabs = [[800000, 0.05], [1200000, 0.10], [1600000, 0.15], [2000000, 0.20], [2400000, 0.25], [Infinity, 0.30]];
+          for (const [lim, rt] of slabs) {
+            if (inc > prev) { tax += (Math.min(inc, lim) - prev) * rt; prev = lim; }
+          }
+          return tax;
+        }
+        let newBase = calcNewSlab(newTaxable);
+        let newRebate = 0;
+        if (newTaxable <= 1200000) { newRebate = newBase; newBase = 0; }
+        else if (newBase > newTaxable - 1200000) { const rel = newBase - (newTaxable - 1200000); newRebate = rel; newBase -= rel; }
+        const newTotalTax = newBase * 1.04;
+
+        const oldStdDed = Math.min(50000, grossSalary);
+        const ded80C = Math.min(150000, Math.max(0, Number(t.sec80C) || 0));
+        const ded80D = Math.min(75000, Math.max(0, Number(t.sec80D) || 0));
+        const dedNPS = Math.min(50000, Math.max(0, Number(t.sec80CCD1B) || 0));
+        const ded24B = Math.min(200000, Math.max(0, Number(t.sec24B) || 0));
+        const dedHRA = Math.max(0, Number(t.hraExemption) || 0);
+        const oldTotalDed = oldStdDed + ded80C + ded80D + dedNPS + ded24B + dedHRA + empNPS;
+        const oldTaxable = Math.max(0, grossTotal - oldTotalDed);
+        function calcOldSlab(inc) {
+          if (inc <= 250000) return 0;
+          let tax = 0;
+          if (inc > 250000) tax += (Math.min(inc, 500000) - 250000) * 0.05;
+          if (inc > 500000) tax += (Math.min(inc, 1000000) - 500000) * 0.20;
+          if (inc > 1000000) tax += (inc - 1000000) * 0.30;
+          return tax;
+        }
+        let oldBase = calcOldSlab(oldTaxable);
+        if (oldTaxable <= 500000) oldBase = 0;
+        const oldTotalTax = oldBase * 1.04;
+        const recommended = newTotalTax <= oldTotalTax ? 'New Regime' : 'Old Regime';
+        const bestTax = Math.min(newTotalTax, oldTotalTax);
+        const netPayable = bestTax - (Number(t.tdsPaid) || 0) - (Number(t.advanceTaxPaid) || 0);
+
+        return {
+          emiVal, emiTotalInt, emiTotalPay,
+          monthsSaved, interestSaved, newRemainingMonths: newSim.months,
+          sipInvested, sipFV, sipGain,
+          lumpFV, lumpGain,
+          recordedSalary, grossTotal, newStdDed, newTaxable, newRebate, newTotalTax,
+          oldTotalDed, oldTaxable, oldTotalTax, recommended, bestTax, netPayable
+        };
+      }
+
+      function updateCalcDOM() {
+        const r = computeCalculators();
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        set('out_emi_mo', formatINR(r.emiVal)); set('out_emi_int', formatINR(r.emiTotalInt)); set('out_emi_tot', formatINR(r.emiTotalPay));
+        set('out_pre_mo', `${r.monthsSaved} months`); set('out_pre_int', formatINR(r.interestSaved)); set('out_pre_rem', `${r.newRemainingMonths} months`);
+        set('out_sip_inv', formatINR(r.sipInvested)); set('out_sip_fv', formatINR(r.sipFV)); set('out_sip_gain', formatINR(r.sipGain));
+        set('out_lump_fv', formatINR(r.lumpFV)); set('out_lump_gain', formatINR(r.lumpGain));
+        set('out_tax_rec_sal', formatINR(r.recordedSalary)); set('out_tax_gross', formatINR(r.grossTotal));
+        set('out_tax_new_taxable', formatINR(r.newTaxable)); set('out_tax_new_rebate', formatINR(r.newRebate)); set('out_tax_new_total', formatINR(r.newTotalTax));
+        set('out_tax_old_ded', formatINR(r.oldTotalDed)); set('out_tax_old_taxable', formatINR(r.oldTaxable)); set('out_tax_old_total', formatINR(r.oldTotalTax));
+        set('out_tax_best', `${r.recommended} (${formatINR(r.bestTax)})`);
+        set('out_tax_net', r.netPayable >= 0 ? `${formatINR(r.netPayable)} Payable` : `${formatINR(Math.abs(r.netPayable))} Refund`);
+      }
+
+      function renderCalculators() {
+        const c = state.calculators;
+        const t = c.tax || {};
+        const r = computeCalculators();
+        return `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Indian Financial Calculators &amp; Income Tax Planner</h1>
+              <p class="page-sub">EMI, Loan Prepayment, SIP, Lumpsum &amp; FY 2026-27 Income Tax (New vs Old Regime)</p>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:20px;">
+            <div class="glass-panel card">
+              <h2 style="font-size:1rem; font-weight:800; margin-bottom:10px;">EMI Calculator</h2>
+              <input type="number" data-cg="emi" data-cf="principal" value="${c.emi.principal}" class="glass-input calc-inp" style="width:100%; margin-bottom:8px;" placeholder="Loan Amount (₹)" />
+              <div class="grid-2" style="gap:8px;"><input type="number" step="0.1" data-cg="emi" data-cf="rate" value="${c.emi.rate}" class="glass-input calc-inp" placeholder="Rate % p.a." /><input type="number" data-cg="emi" data-cf="years" value="${c.emi.years}" class="glass-input calc-inp" placeholder="Years" /></div>
+              <div style="margin-top:12px; font-size:0.84rem; display:flex; flex-direction:column; gap:4px;">
+                <div style="display:flex; justify-content:space-between;"><span>Monthly EMI</span><strong id="out_emi_mo" style="color:#fb7185;">${formatINR(r.emiVal)}</strong></div>
+                <div style="display:flex; justify-content:space-between;"><span>Total Interest</span><strong id="out_emi_int">${formatINR(r.emiTotalInt)}</strong></div>
+                <div style="display:flex; justify-content:space-between;"><span>Total Payable</span><strong id="out_emi_tot">${formatINR(r.emiTotalPay)}</strong></div>
+              </div>
+            </div>
+
+            <div class="glass-panel card">
+              <h2 style="font-size:1rem; font-weight:800; margin-bottom:10px;">Loan Prepayment Calculator</h2>
+              <div class="grid-2" style="gap:8px; margin-bottom:8px;">
+                <input type="number" data-cg="prepay" data-cf="outstanding" value="${c.prepay?.outstanding ?? 2000000}" class="glass-input calc-inp" placeholder="Outstanding (₹)" />
+                <input type="number" step="0.1" data-cg="prepay" data-cf="rate" value="${c.prepay?.rate ?? 8.5}" class="glass-input calc-inp" placeholder="Interest % p.a." />
+                <input type="number" data-cg="prepay" data-cf="currentEmi" value="${c.prepay?.currentEmi ?? 22000}" class="glass-input calc-inp" placeholder="Current EMI (₹)" />
+                <input type="number" data-cg="prepay" data-cf="prepayment" value="${c.prepay?.prepayment ?? 200000}" class="glass-input calc-inp" placeholder="Prepayment (₹)" />
+              </div>
+              <div style="margin-top:10px; font-size:0.84rem; display:flex; flex-direction:column; gap:4px;">
+                <div style="display:flex; justify-content:space-between;"><span>Tenure Saved</span><strong id="out_pre_mo" style="color:#34d399;">${r.monthsSaved} months</strong></div>
+                <div style="display:flex; justify-content:space-between;"><span>Interest Saved</span><strong id="out_pre_int" style="color:#34d399;">${formatINR(r.interestSaved)}</strong></div>
+                <div style="display:flex; justify-content:space-between;"><span>New Remaining</span><strong id="out_pre_rem">${r.newRemainingMonths} months</strong></div>
+              </div>
+            </div>
+
+            <div class="glass-panel card">
+              <h2 style="font-size:1rem; font-weight:800; margin-bottom:10px;">SIP Calculator</h2>
+              <input type="number" data-cg="sip" data-cf="monthly" value="${c.sip.monthly}" class="glass-input calc-inp" style="width:100%; margin-bottom:8px;" placeholder="Monthly SIP (₹)" />
+              <div class="grid-2" style="gap:8px;"><input type="number" step="0.1" data-cg="sip" data-cf="rate" value="${c.sip.rate}" class="glass-input calc-inp" placeholder="Return % p.a." /><input type="number" data-cg="sip" data-cf="years" value="${c.sip.years}" class="glass-input calc-inp" placeholder="Years" /></div>
+              <div style="margin-top:12px; font-size:0.84rem; display:flex; flex-direction:column; gap:4px;">
+                <div style="display:flex; justify-content:space-between;"><span>Invested</span><strong id="out_sip_inv">${formatINR(r.sipInvested)}</strong></div>
+                <div style="display:flex; justify-content:space-between;"><span>Maturity Value</span><strong id="out_sip_fv" style="color:#c084fc;">${formatINR(r.sipFV)}</strong></div>
+                <div style="display:flex; justify-content:space-between;"><span>Est. Gain</span><strong id="out_sip_gain" style="color:#34d399;">${formatINR(r.sipGain)}</strong></div>
+              </div>
+            </div>
+
+            <div class="glass-panel card">
+              <h2 style="font-size:1rem; font-weight:800; margin-bottom:10px;">Lumpsum / Compound Calculator</h2>
+              <input type="number" data-cg="lumpsum" data-cf="amount" value="${c.lumpsum.amount}" class="glass-input calc-inp" style="width:100%; margin-bottom:8px;" placeholder="Amount (₹)" />
+              <div class="grid-2" style="gap:8px;"><input type="number" step="0.1" data-cg="lumpsum" data-cf="rate" value="${c.lumpsum.rate}" class="glass-input calc-inp" placeholder="Return % p.a." /><input type="number" data-cg="lumpsum" data-cf="years" value="${c.lumpsum.years}" class="glass-input calc-inp" placeholder="Years" /></div>
+              <div style="margin-top:12px; font-size:0.84rem; display:flex; flex-direction:column; gap:4px;">
+                <div style="display:flex; justify-content:space-between;"><span>Maturity Value</span><strong id="out_lump_fv" style="color:#c084fc;">${formatINR(r.lumpFV)}</strong></div>
+                <div style="display:flex; justify-content:space-between;"><span>Est. Gain</span><strong id="out_lump_gain" style="color:#34d399;">${formatINR(r.lumpGain)}</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+              <div>
+                <h2 style="font-size:1.15rem; font-weight:800;">🇮🇳 Indian Income Tax Calculator (FY 2026-27)</h2>
+                <p style="font-size:0.78rem; color:var(--text-secondary);">Compare <strong>New Regime</strong> (₹75k Std Ded + 87A rebate up to ₹12L) vs <strong>Old Regime</strong> (₹50k Std Ded + 80C/80D/80CCD/24b/HRA) + 4% Cess</p>
+              </div>
+              <div style="display:flex; gap:6px;">
+                ${['Mahesh', 'Maha', 'Combined'].map((p) => `<button type="button" data-tax-prof="${p}" class="pill-btn ${(t.profile || 'Mahesh') === p ? 'active' : ''}">${p}</button>`).join('')}
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:14px;">
+              <div class="glass-panel" style="padding:14px;">
+                <div style="font-size:0.84rem; font-weight:800; margin-bottom:8px;">Income &amp; TDS</div>
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:8px;"><span>Recorded FY Salary (${esc(t.profile || 'Mahesh')}):</span><strong id="out_tax_rec_sal">${formatINR(r.recordedSalary)}</strong></div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <input type="number" data-tf="grossOverride" value="${esc(t.grossOverride ?? '')}" placeholder="Override Gross Salary (₹, optional)" class="glass-input tax-inp" />
+                  <input type="number" data-tf="otherIncome" value="${t.otherIncome || ''}" placeholder="Other Income: Interest / Rental (₹)" class="glass-input tax-inp" />
+                  <div class="grid-2" style="gap:8px;">
+                    <input type="number" data-tf="tdsPaid" value="${t.tdsPaid || ''}" placeholder="TDS Paid (₹)" class="glass-input tax-inp" />
+                    <input type="number" data-tf="advanceTaxPaid" value="${t.advanceTaxPaid || ''}" placeholder="Advance Tax (₹)" class="glass-input tax-inp" />
+                  </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-top:8px;"><span>Gross Total:</span><strong id="out_tax_gross">${formatINR(r.grossTotal)}</strong></div>
+              </div>
+
+              <div class="glass-panel" style="padding:14px;">
+                <div style="font-size:0.84rem; font-weight:800; margin-bottom:8px;">Deductions (Old Regime &amp; NPS)</div>
+                <div class="grid-2" style="gap:8px;">
+                  <input type="number" data-tf="sec80C" value="${t.sec80C || ''}" placeholder="80C (max ₹1.5L)" class="glass-input tax-inp" />
+                  <input type="number" data-tf="sec80D" value="${t.sec80D || ''}" placeholder="80D Health (max ₹75k)" class="glass-input tax-inp" />
+                  <input type="number" data-tf="sec80CCD1B" value="${t.sec80CCD1B || ''}" placeholder="80CCD(1B) NPS (max ₹50k)" class="glass-input tax-inp" />
+                  <input type="number" data-tf="sec24B" value="${t.sec24B || ''}" placeholder="24(b) Home Loan (max ₹2L)" class="glass-input tax-inp" />
+                  <input type="number" data-tf="hraExemption" value="${t.hraExemption || ''}" placeholder="HRA Exemption (₹)" class="glass-input tax-inp" />
+                  <input type="number" data-tf="employerNPS" value="${t.employerNPS || ''}" placeholder="Employer NPS 80CCD(2) (₹)" class="glass-input tax-inp" />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="glass-panel" style="padding:14px;">
+                <div class="kpi-label">New Regime</div>
+                <div style="font-size:0.82rem; margin-top:8px; display:flex; flex-direction:column; gap:5px;">
+                  <div style="display:flex; justify-content:space-between;"><span>Taxable Income:</span><strong id="out_tax_new_taxable">${formatINR(r.newTaxable)}</strong></div>
+                  <div style="display:flex; justify-content:space-between;"><span>87A Rebate / Relief:</span><strong id="out_tax_new_rebate" style="color:#34d399;">${formatINR(r.newRebate)}</strong></div>
+                  <div style="display:flex; justify-content:space-between; border-top:1px solid var(--glass-border); padding-top:6px;"><span>Tax + 4% Cess:</span><strong id="out_tax_new_total" style="color:#c084fc;">${formatINR(r.newTotalTax)}</strong></div>
+                </div>
+              </div>
+
+              <div class="glass-panel" style="padding:14px;">
+                <div class="kpi-label">Old Regime</div>
+                <div style="font-size:0.82rem; margin-top:8px; display:flex; flex-direction:column; gap:5px;">
+                  <div style="display:flex; justify-content:space-between;"><span>Total Deductions:</span><strong id="out_tax_old_ded">${formatINR(r.oldTotalDed)}</strong></div>
+                  <div style="display:flex; justify-content:space-between;"><span>Taxable Income:</span><strong id="out_tax_old_taxable">${formatINR(r.oldTaxable)}</strong></div>
+                  <div style="display:flex; justify-content:space-between; border-top:1px solid var(--glass-border); padding-top:6px;"><span>Tax + 4% Cess:</span><strong id="out_tax_old_total" style="color:#fb7185;">${formatINR(r.oldTotalTax)}</strong></div>
+                </div>
+              </div>
+
+              <div class="glass-panel" style="padding:14px; border-color:rgba(225,29,72,0.45);">
+                <div class="kpi-label">Better Regime &amp; Balance</div>
+                <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
+                  <div><div style="font-size:0.75rem; color:var(--text-secondary);">Optimal Regime</div><strong id="out_tax_best" style="font-size:1rem; color:#34d399;">${r.recommended} (${formatINR(r.bestTax)})</strong></div>
+                  <div style="border-top:1px solid var(--glass-border); padding-top:6px;"><div style="font-size:0.75rem; color:var(--text-secondary);">Net After TDS &amp; Advance Tax</div><strong id="out_tax_net" style="font-size:0.95rem;">${r.netPayable >= 0 ? `${formatINR(r.netPayable)} Payable` : `${formatINR(Math.abs(r.netPayable))} Refund`}</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      function renderSettings() {
+        const cloud = window.__mmCloud || { user: null, status: 'offline', lastSync: '' };
+        const userHtml = cloud.user
+          ? `<div style="display:flex; flex-direction:column; gap:8px;">
+              <div style="font-size:0.84rem;">Signed in as <strong>${esc(cloud.user.displayName || cloud.user.email)}</strong></div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">${esc(cloud.user.email || '')} • Status: <strong style="color:#34d399;">${esc(cloud.status)}</strong>${cloud.lastSync ? ` • Last synced: ${esc(cloud.lastSync)}` : ''}</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" data-action="cloud-push-now" class="btn btn-gradient btn-sm">↑ Sync Now</button>
+                <button type="button" data-action="cloud-pull-now" class="btn btn-sm">↓ Restore from Cloud</button>
+                <button type="button" data-action="cloud-sign-out" class="btn btn-danger btn-sm">Sign Out</button>
+              </div>
+            </div>`
+          : `<div style="display:flex; flex-direction:column; gap:8px;">
+              <div style="font-size:0.8rem; color:var(--text-secondary);">Sign in with your Google account to sync all devices in real time.</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" data-action="cloud-sign-in" class="btn btn-gradient btn-sm">G Sign in with Google</button>
+              </div>
+            </div>`;
+        return `<div class="page-header"><div><h1 class="page-title">Settings, Font Style &amp; Backup</h1><p class="page-sub">Customize your Glass Theme, Font Style, Google Cloud Sync, and JSON backup</p></div></div>
+          <div class="grid-2" style="margin-bottom:18px;">
+            <div class="glass-panel card">
+              <h2 style="font-size:1rem; font-weight:800; margin-bottom:8px;">☁️ Google Account Cloud Sync (Multi-Device)</h2>
+              ${userHtml}
+            </div>
+            <div class="glass-panel card">
+              <h2 style="font-size:1rem; font-weight:800; margin-bottom:6px;">Firebase Config (Optional)</h2>
+              <p style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:8px;">If you are opening this file directly from your phone/PC, paste your Firebase Web App config JSON here once and save.</p>
+              <form id="cloudConfigForm" style="display:flex; flex-direction:column; gap:8px;">
+                <textarea id="cloudConfigInput" rows="3" class="glass-input" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' style="width:100%; font-size:0.74rem; font-family:monospace;">${esc(localStorage.getItem('mm_planner_firebase_cfg') || '')}</textarea>
+                <div style="display:flex; gap:8px;"><button type="submit" class="btn btn-sm">Save Firebase Config</button></div>
+              </form>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="glass-panel card"><h2 style="font-size:1rem; font-weight:800; margin-bottom:8px;">Glassmorphism Theme</h2><div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" data-set-theme="dark" class="btn ${state.theme === 'dark' ? 'btn-gradient' : ''}">🌙 Dark Glass</button><button type="button" data-set-theme="light" class="btn ${state.theme === 'light' ? 'btn-gradient' : ''}">☀️ Light Glass</button></div></div>
+            <div class="glass-panel card"><h2 style="font-size:1rem; font-weight:800; margin-bottom:8px;">Font Style</h2><select id="fontStyleSelect" class="glass-input" style="width:100%; font-weight:600; cursor:pointer;"><option value="system" ${state.fontStyle === 'system' ? 'selected' : ''}>System Default</option><option value="inter" ${state.fontStyle === 'inter' ? 'selected' : ''}>Inter</option><option value="poppins" ${state.fontStyle === 'poppins' ? 'selected' : ''}>Poppins</option><option value="jakarta" ${state.fontStyle === 'jakarta' ? 'selected' : ''}>Plus Jakarta Sans</option><option value="dmsans" ${state.fontStyle === 'dmsans' ? 'selected' : ''}>DM Sans</option><option value="mono" ${state.fontStyle === 'mono' ? 'selected' : ''}>Roboto Mono</option></select></div>
+            <div class="glass-panel card"><h2 style="font-size:1rem; font-weight:800; margin-bottom:8px;">Full-App Backup (JSON)</h2><div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" data-action="export-json" class="btn btn-gradient btn-sm">↓ Export</button><button type="button" data-action="import-json" class="btn btn-sm">↑ Import</button><button type="button" data-action="reset-defaults" class="btn btn-danger btn-sm">Reset Defaults</button></div></div>
+          </div>`;
+      }
+
+      function renderAI() {
+        const cfg = state.aiConfig || { mode: 'gemini', geminiKey: '', model: 'gemini-2.5-flash', cloudflareUrl: '' };
+        const chat = state.aiChat || [];
+        const hasKey = cfg.mode === 'cloudflare' ? Boolean((cfg.cloudflareUrl || '').trim()) : Boolean((cfg.geminiKey || '').trim());
+        const statusBadge = hasKey ? '<span class="badge badge-green">● Connected &amp; Saved</span>' : '<span class="badge badge-amber">Key Not Set</span>';
+        const settingsFieldsHtml = cfg.mode === 'cloudflare'
+          ? '<label style="font-size:0.78rem; font-weight:600; color:var(--text-secondary);">Cloudflare Worker URL<input id="aiCfUrl" type="url" value="' + esc(cfg.cloudflareUrl || '') + '" placeholder="https://your-worker.workers.dev" class="glass-input" style="width:100%; margin-top:4px;" /></label>'
+          : '<label style="font-size:0.78rem; font-weight:600; color:var(--text-secondary);">Gemini API Key (auto-saved)<input id="aiGeminiKey" type="password" value="' + esc(cfg.geminiKey || '') + '" placeholder="AIzaSy..." class="glass-input" style="width:100%; margin-top:4px;" /></label>' +
+            '<label style="font-size:0.78rem; font-weight:600; color:var(--text-secondary);">Gemini Model (Free Tier)<input id="aiGeminiModel" type="text" value="' + esc(cfg.model || 'gemini-2.5-flash') + '" placeholder="gemini-2.5-flash" class="glass-input" style="width:100%; margin-top:4px;" /></label>';
+        const chatHtml = chat.map((m) => {
+          const isUser = m.role === 'user';
+          return '<div style="align-self:' + (isUser ? 'flex-end' : 'flex-start') + '; max-width:85%; padding:10px 14px; border-radius:14px; font-size:0.86rem; white-space:pre-wrap; ' + (isUser ? 'background:var(--accent-grad); color:#fff;' : 'background:var(--glass-input); border:1px solid var(--glass-border); color:var(--text-primary);') + '">' + esc(m.text) + '</div>';
+        }).join('');
+        return `<div class="page-header"><div><h1 class="page-title">✨ AI Financial Assistant</h1><p class="page-sub">Free-tier Gemini API with automatic live model discovery</p></div><button type="button" data-action="ai-clear-chat" class="btn btn-sm">Clear Chat</button></div>
+          <div class="grid-2" style="margin-bottom:18px;">
+            <div class="glass-panel card"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><h2 style="font-size:0.98rem; font-weight:800;">AI Connection Settings</h2>${statusBadge}</div>
+              <div class="pills-row" style="margin-bottom:10px;"><button type="button" data-ai-mode="gemini" class="pill-btn ${cfg.mode === 'gemini' ? 'active' : ''}">Gemini API (Free Tier)</button><button type="button" data-ai-mode="cloudflare" class="pill-btn ${cfg.mode === 'cloudflare' ? 'active' : ''}">Cloudflare Worker</button></div>
+              <form id="aiConfigForm" style="display:flex; flex-direction:column; gap:10px;">${settingsFieldsHtml}<div style="display:flex; gap:8px;"><button type="submit" class="btn btn-gradient btn-sm">Save AI Settings</button><button type="button" data-action="ai-test-key" class="btn btn-sm">Test Connection</button></div></form>
+            </div>
+            <div class="glass-panel card"><h2 style="font-size:0.98rem; font-weight:800; margin-bottom:8px;">Quick Prompts</h2><div style="display:flex; flex-direction:column; gap:8px;">
+              <button type="button" data-ai-prompt="Analyze my ${esc(state.selectedMonth)} income, savings, and expenses." class="btn btn-sm" style="justify-content:flex-start;">📊 Analyze my ${esc(state.selectedMonth)} budget</button>
+              <button type="button" data-ai-prompt="Review my Portfolio holdings and suggest Hold/Buy/Review." class="btn btn-sm" style="justify-content:flex-start;">💼 Review my Portfolio holdings</button>
+              <button type="button" data-ai-prompt="Check my Health & Term Insurance coverage." class="btn btn-sm" style="justify-content:flex-start;">🛡️ Check my Insurance coverage</button>
+            </div></div>
+          </div>
+          <div class="glass-panel card"><div id="aiChatMessages" style="display:flex; flex-direction:column; gap:10px; max-height:340px; overflow-y:auto; margin-bottom:14px;">${chatHtml}</div>
+            <form id="aiChatForm" style="display:flex; gap:8px;"><input id="aiPromptInput" type="text" placeholder="Ask about your finances..." class="glass-input" style="flex:1;" required /><button type="submit" class="btn btn-gradient">Send ✨</button></form>
+          </div>`;
+      }
+
+      async function sendAIMessage(promptText) {
+        const liveKeyEl = document.getElementById('aiGeminiKey');
+        const liveModelEl = document.getElementById('aiGeminiModel');
+        const liveCfEl = document.getElementById('aiCfUrl');
+        if (liveKeyEl) state.aiConfig.geminiKey = liveKeyEl.value.trim().replace(/^["']|["']$/g, '');
+        if (liveModelEl && liveModelEl.value.trim()) state.aiConfig.model = liveModelEl.value.trim();
+        if (liveCfEl) state.aiConfig.cloudflareUrl = liveCfEl.value.trim();
+
+        const text = String(promptText || '').trim();
+        if (!text) return;
+        state.aiChat.push({ role: 'user', text });
+        state.aiChat.push({ role: 'assistant', text: 'Thinking...' });
+        saveState(); render();
+
+        const systemPrompt = `You are a concise Indian personal finance assistant inside MM PLANNER. Respond in INR (₹). Active Month: ${state.selectedMonth}, Salary: ${getMonthSalaryTotal(state.selectedMonth)}, Total Savings: ${getTotalSavings()}, Expenses: ${getMonthExpensesTotal(state.selectedMonth)}, Investments: ${getMonthInvestmentsTotal(state.selectedMonth)}.`;
+
+        try {
+          let reply = '';
+          const cfg = state.aiConfig;
+          const cleanKey = (cfg.geminiKey || '').trim().replace(/^["']|["']$/g, '');
+          if (cfg.mode === 'cloudflare' && (cfg.cloudflareUrl || '').trim()) {
+            const resp = await fetch(cfg.cloudflareUrl.trim(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: `${systemPrompt}\n\nUser Question: ${text}` }) });
+            if (!resp.ok) throw new Error(`Cloudflare Worker returned HTTP ${resp.status}`);
+            const data = await resp.json();
+            reply = data.reply || data.text || data.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(data);
+          } else if (cleanKey) {
+            let discovered = [];
+            try {
+              const lr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cleanKey)}`);
+              const ld = await lr.json().catch(() => ({}));
+              if (lr.ok && Array.isArray(ld.models)) {
+                discovered = ld.models.filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent')).map((m) => String(m.name || '').replace(/^models\//, '')).filter((n) => /gemini/i.test(n) && !/embedding|tts|imagen|veo/i.test(n));
+              }
+            } catch (e) {}
+            const preferred = (cfg.model || 'gemini-2.5-flash').trim().replace(/^models\//, '');
+            const candidates = [...new Set([...discovered.filter((n) => n === preferred), ...discovered.filter((n) => /flash/i.test(n)), ...discovered, preferred, 'gemini-2.5-flash', 'gemini-2.0-flash'])];
+            let success = false, firstErr = '';
+            for (const mName of candidates) {
+              const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent?key=${encodeURIComponent(cleanKey)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: `${systemPrompt}\n\nUser Question: ${text}` }] }] }) });
+              const data = await resp.json().catch(() => ({}));
+              if (resp.ok) { reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response received.'; state.aiConfig.model = mName; success = true; break; }
+              const msg = data?.error?.message || `HTTP ${resp.status} (${mName})`;
+              if (!firstErr) firstErr = msg;
+              if (resp.status === 400 && /API key|API_KEY_INVALID/i.test(msg)) break;
+            }
+            if (!success) throw new Error(firstErr || 'Unable to reach Gemini API.');
+          } else {
+            reply = 'Please paste your free-tier Gemini API key above and click Save AI Settings.';
+          }
+          state.aiChat[state.aiChat.length - 1] = { role: 'assistant', text: reply };
+        } catch (err) {
+          state.aiChat[state.aiChat.length - 1] = { role: 'assistant', text: `Error: ${err.message}` };
+        }
+        saveState(); render();
+        const box = document.getElementById('aiChatMessages');
+        if (box) box.scrollTop = box.scrollHeight;
+      }
+
+      function render() {
+        applyTheme();
+        const fySel = document.getElementById('fySelector');
+        if (fySel) fySel.value = state.fy;
+        document.querySelectorAll('[data-nav]').forEach((btn) => btn.classList.toggle('active', btn.dataset.nav === state.activeSection));
+        renderSearchBox();
+        const main = document.getElementById('mainView');
+        if (!main) return;
+        switch (state.activeSection) {
+          case 'dashboard': main.innerHTML = renderDashboard(); break;
+          case 'salary': main.innerHTML = renderSalary(); break;
+          case 'savings': main.innerHTML = renderSavings(); break;
+          case 'expenses': main.innerHTML = renderExpenses(); break;
+          case 'investments': main.innerHTML = renderInvestments(); break;
+          case 'goals': main.innerHTML = renderGoals(); break;
+          case 'insurance': main.innerHTML = renderInsurance(); break;
+          case 'ai': main.innerHTML = renderAI(); break;
+          case 'calculators': main.innerHTML = renderCalculators(); break;
+          case 'portfolio': main.innerHTML = renderPortfolio(); break;
+          case 'settings': main.innerHTML = renderSettings(); break;
+          default: main.innerHTML = renderDashboard();
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) { console.warn('saveState failed:', err); }
+        if (window.__mmCloud && window.__mmCloud.schedulePush) {
+          window.__mmCloud.schedulePush(state);
+        }
+      }
+
+      function exportBackupJSON() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `mm-planner-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        showToast('Exported full backup');
+      }
+
+      document.body.addEventListener('click', (e) => {
+        const target = e.target;
+        if (target.closest('[data-action="open-sidebar"]')) { document.getElementById('sidebar')?.classList.add('open'); document.getElementById('mobileOverlay')?.classList.add('open'); return; }
+        if (target.closest('[data-action="close-sidebar"]') || target.id === 'mobileOverlay') { document.getElementById('sidebar')?.classList.remove('open'); document.getElementById('mobileOverlay')?.classList.remove('open'); return; }
+        if (target.id === 'modalBackdrop' || target.closest('[data-close-modal]')) { closeModal(); return; }
+
+        const navBtn = target.closest('[data-nav]');
+        if (navBtn) { state.activeSection = navBtn.dataset.nav; saveState(); document.getElementById('sidebar')?.classList.remove('open'); document.getElementById('mobileOverlay')?.classList.remove('open'); render(); return; }
+        if (target.closest('[data-action="toggle-theme"]')) { state.theme = state.theme === 'light' ? 'dark' : 'light'; saveState(); render(); return; }
+        const setThemeBtn = target.closest('[data-set-theme]');
+        if (setThemeBtn) { state.theme = setThemeBtn.dataset.setTheme === 'light' ? 'light' : 'dark'; saveState(); render(); return; }
+        if (target.closest('[data-action="export-json"]')) { exportBackupJSON(); return; }
+        if (target.closest('[data-action="import-json"]')) { const inp = document.getElementById('importJsonFileInput'); if (inp) { inp.value = ''; inp.click(); } return; }
+        if (target.closest('[data-action="reset-defaults"]')) { state = createDefaultState(); saveState(); render(); showToast('Restored defaults'); return; }
+        if (target.closest('[data-action="cloud-sign-in"]')) { if (window.__mmCloud?.signIn) window.__mmCloud.signIn(); else showToast('Save your Firebase config first'); return; }
+        if (target.closest('[data-action="cloud-sign-out"]')) { if (window.__mmCloud?.signOut) window.__mmCloud.signOut(); return; }
+        if (target.closest('[data-action="cloud-push-now"]')) { if (window.__mmCloud?.pushNow) window.__mmCloud.pushNow(state); return; }
+        if (target.closest('[data-action="cloud-pull-now"]')) { if (window.__mmCloud?.pullNow) window.__mmCloud.pullNow(); return; }
+
+        const salTab = target.closest('[data-sal-tab]'); if (salTab) { state.salaryMember = salTab.dataset.salTab; saveState(); render(); return; }
+        if (target.closest('[data-action="apply-fixed-unedited"]')) { const member = state.salaryMember, val = Number(document.getElementById('fixedBaseInput')?.value); state.fixedSalaries[member] = val; (state.salaries[member] || []).forEach((s) => { if (!s.isCustom) s.amount = val; }); saveState(); render(); return; }
+        if (target.closest('[data-action="override-all-months"]')) { const member = state.salaryMember, val = Number(document.getElementById('fixedBaseInput')?.value); state.fixedSalaries[member] = val; (state.salaries[member] || []).forEach((s) => { s.amount = val; s.isCustom = false; s.note = 'Fixed Base'; }); saveState(); render(); return; }
+        const editSal = target.closest('[data-edit-sal]'); if (editSal) { const item = (state.salaries[state.salaryMember] || []).find((s) => s.id === editSal.dataset.editSal); if (!item) return; openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Edit ${esc(item.month)}</h3><form id="editSalModalForm" data-id="${esc(item.id)}" style="display:flex; flex-direction:column; gap:10px;"><input id="mSalAmt" type="number" min="0" value="${item.amount}" required class="glass-input" /><select id="mSalStatus" class="glass-input"><option value="Credited" ${item.status === 'Credited' ? 'selected' : ''}>Credited</option><option value="Expected" ${item.status === 'Expected' ? 'selected' : ''}>Expected</option><option value="Projected" ${item.status === 'Projected' ? 'selected' : ''}>Projected</option></select><input id="mSalNote" type="text" value="${esc(item.note || '')}" class="glass-input" /><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">Save</button></div></form>`); return; }
+        const resetSal = target.closest('[data-reset-sal]'); if (resetSal) { const item = (state.salaries[state.salaryMember] || []).find((s) => s.id === resetSal.dataset.resetSal); if (item) { item.amount = Number(state.fixedSalaries[state.salaryMember]) || 0; item.isCustom = false; item.note = 'Fixed Base'; saveState(); render(); } return; }
+
+        if (target.closest('[data-action="open-add-account"]')) { openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Add Savings Account</h3><form id="addAccModalForm" style="display:flex; flex-direction:column; gap:10px;"><input id="mAddAccName" type="text" placeholder="Account Name" required class="glass-input" /><input id="mAddAccBal" type="number" min="0" value="0" required class="glass-input" placeholder="Balance" /><input id="mAddAccTarget" type="number" min="1" value="100000" required class="glass-input" placeholder="Target" /><input id="mAddAccPurpose" type="text" placeholder="Purpose" required class="glass-input" /><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">Add</button></div></form>`); return; }
+        const depAcc = target.closest('[data-deposit-acc]'); if (depAcc) { const acc = state.savingsAccounts.find((a) => a.id === depAcc.dataset.depositAcc); if (!acc) return; openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Deposit to ${esc(acc.name)}</h3><form id="depAccModalForm" data-id="${esc(acc.id)}" style="display:flex; flex-direction:column; gap:10px;"><input id="mDepAmt" type="number" min="1" required class="glass-input" placeholder="Amount (₹)" /><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">+ Deposit</button></div></form>`); return; }
+        const editAcc = target.closest('[data-edit-acc]'); if (editAcc) { const acc = state.savingsAccounts.find((a) => a.id === editAcc.dataset.editAcc); if (!acc) return; openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Edit Account</h3><form id="editAccModalForm" data-id="${esc(acc.id)}" style="display:flex; flex-direction:column; gap:10px;"><input id="mEditAccName" type="text" value="${esc(acc.name)}" required class="glass-input" /><input id="mEditAccBal" type="number" min="0" value="${acc.balance}" required class="glass-input" /><input id="mEditAccTarget" type="number" min="1" value="${acc.target}" required class="glass-input" /><input id="mEditAccPurpose" type="text" value="${esc(acc.purpose)}" required class="glass-input" /><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">Save</button></div></form>`); return; }
+        const delAcc = target.closest('[data-del-acc]'); if (delAcc) { state.savingsAccounts = state.savingsAccounts.filter((a) => a.id !== delAcc.dataset.delAcc); saveState(); render(); return; }
+        const editSnap = target.closest('[data-edit-sav-snap]'); if (editSnap) { const m = editSnap.dataset.editSavSnap, snap = getMonthSavingsSnap(m); openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Edit ${esc(m)} Snapshot</h3><form id="editSavSnapModalForm" data-month="${esc(m)}" style="display:flex; flex-direction:column; gap:10px;"><input id="mSnapAxis" type="number" min="0" value="${snap.axis}" required class="glass-input" placeholder="Axis" /><input id="mSnapHdfc" type="number" min="0" value="${snap.hdfc}" required class="glass-input" placeholder="HDFC" /><input id="mSnapGold" type="number" min="0" value="${snap.gold}" required class="glass-input" placeholder="Gold" /><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">Save</button></div></form>`); return; }
+
+        if (target.closest('[data-action="open-copy-expenses"]')) { const ms = Object.keys(state.expensesByMonth || {}).filter((m) => m !== state.selectedMonth && (state.expensesByMonth[m] || []).length > 0); openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Copy Expenses</h3>${ms.length === 0 ? `<p>No past months have expenses.</p>` : `<form id="copyExpModalForm" style="display:flex; flex-direction:column; gap:10px;"><select id="copyExpSourceMonth" class="glass-input">${ms.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}</select><label style="display:flex; gap:8px; align-items:center;"><input id="copyExpReplace" type="checkbox" class="tick-box" /><span>Replace existing</span></label><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">Copy</button></div></form>`}`); return; }
+        if (target.closest('[data-action="open-add-expense"]')) { openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Add Expense</h3><form id="addExpModalForm" style="display:flex; flex-direction:column; gap:10px;"><input id="mAddExpName" type="text" placeholder="Expense" required class="glass-input" /><input id="mAddExpPerson" type="text" placeholder="Person" required class="glass-input" /><input id="mAddExpAmt" type="number" min="1" placeholder="Amount" required class="glass-input" /><select id="mAddExpStatus" class="glass-input"><option value="Pending">Pending</option><option value="Paid">Paid</option></select><input id="mAddExpRem" type="text" placeholder="Remarks" class="glass-input" /><label style="display:flex; gap:8px; align-items:center;"><input id="mAddExpDone" type="checkbox" class="tick-box" /><span>Done</span></label><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">Add</button></div></form>`); return; }
+        const togExpStat = target.closest('[data-toggle-exp-status]'); if (togExpStat) { const row = (state.expensesByMonth[state.selectedMonth] || []).find((r) => r.id === togExpStat.dataset.toggleExpStatus); if (row) { const wasDone = Boolean(row.done); row.status = row.status === 'Paid' ? 'Pending' : 'Paid'; row.done = row.status === 'Paid'; if (/gold/i.test(row.expense) && wasDone !== row.done) syncGoldDelta(row.done ? row.amount : -row.amount); saveState(); render(); } return; }
+        const editExp = target.closest('[data-edit-exp]'); if (editExp) { const r = (state.expensesByMonth[state.selectedMonth] || []).find((x) => x.id === editExp.dataset.editExp); if (!r) return; openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Edit Expense</h3><form id="editExpModalForm" data-id="${esc(r.id)}" style="display:flex; flex-direction:column; gap:10px;"><input id="mEditExpName" type="text" value="${esc(r.expense)}" required class="glass-input" /><input id="mEditExpPerson" type="text" value="${esc(r.person)}" required class="glass-input" /><input id="mEditExpAmt" type="number" min="1" value="${r.amount}" required class="glass-input" /><select id="mEditExpStatus" class="glass-input"><option value="Paid" ${r.status === 'Paid' ? 'selected' : ''}>Paid</option><option value="Pending" ${r.status === 'Pending' ? 'selected' : ''}>Pending</option></select><input id="mEditExpRem" type="text" value="${esc(r.remarks || '')}" class="glass-input" /><label style="display:flex; gap:8px; align-items:center;"><input id="mEditExpDone" type="checkbox" class="tick-box" ${r.done ? 'checked' : ''} /><span>Done</span></label><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">Save</button></div></form>`); return; }
+        const delExp = target.closest('[data-del-exp]'); if (delExp) { state.expensesByMonth[state.selectedMonth] = (state.expensesByMonth[state.selectedMonth] || []).filter((r) => r.id !== delExp.dataset.delExp); saveState(); render(); return; }
+
+        if (target.closest('[data-action="open-add-inv"]')) { openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Add Investment</h3><form id="addInvModalForm" style="display:flex; flex-direction:column; gap:10px;"><input id="mAddInvType" type="text" placeholder="Invest Type (e.g. Gold / SIP)" required class="glass-input" /><input id="mAddInvComp" type="text" placeholder="Company" required class="glass-input" /><input id="mAddInvAmt" type="number" min="1" placeholder="Amount" required class="glass-input" /><select id="mAddInvStatus" class="glass-input"><option value="Pending">Pending</option><option value="Paid">Paid</option></select><input id="mAddInvRem" type="text" placeholder="Remarks" class="glass-input" /><label style="display:flex; gap:8px; align-items:center;"><input id="mAddInvDone" type="checkbox" class="tick-box" /><span>Done</span></label><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">Add</button></div></form>`); return; }
+        const togInvStat = target.closest('[data-toggle-inv-status]'); if (togInvStat) { const row = (state.investmentsByMonth[state.selectedMonth] || []).find((r) => r.id === togInvStat.dataset.toggleInvStatus); if (row) { const wasDone = Boolean(row.done); const cur = row.status || (row.done ? 'Paid' : 'Pending'); row.status = cur === 'Paid' ? 'Pending' : 'Paid'; row.done = row.status === 'Paid'; if (/gold/i.test(row.invest) && wasDone !== row.done) syncGoldDelta(row.done ? row.amount : -row.amount); saveState(); render(); } return; }
+        const editInv = target.closest('[data-edit-inv]'); if (editInv) { const r = (state.investmentsByMonth[state.selectedMonth] || []).find((x) => x.id === editInv.dataset.editInv); if (!r) return; const st = r.status || (r.done ? 'Paid' : 'Pending'); openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Edit Investment</h3><form id="editInvModalForm" data-id="${esc(r.id)}" style="display:flex; flex-direction:column; gap:10px;"><input id="mEditInvType" type="text" value="${esc(r.invest)}" required class="glass-input" /><input id="mEditInvComp" type="text" value="${esc(r.company)}" required class="glass-input" /><input id="mEditInvAmt" type="number" min="1" value="${r.amount}" required class="glass-input" /><select id="mEditInvStatus" class="glass-input"><option value="Paid" ${st === 'Paid' ? 'selected' : ''}>Paid</option><option value="Pending" ${st === 'Pending' ? 'selected' : ''}>Pending</option></select><input id="mEditInvRem" type="text" value="${esc(r.remarks || '')}" class="glass-input" /><label style="display:flex; gap:8px; align-items:center;"><input id="mEditInvDone" type="checkbox" class="tick-box" ${r.done ? 'checked' : ''} /><span>Done</span></label><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">Save</button></div></form>`); return; }
+        const delInv = target.closest('[data-del-inv]'); if (delInv) { state.investmentsByMonth[state.selectedMonth] = (state.investmentsByMonth[state.selectedMonth] || []).filter((r) => r.id !== delInv.dataset.delInv); saveState(); render(); return; }
+
+        if (target.closest('[data-action="open-add-goal"]')) { openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Add Asset Goal</h3><form id="addGoalModalForm" style="display:flex; flex-direction:column; gap:10px;"><input id="mAddGoalName" type="text" placeholder="Goal Name" required class="glass-input" /><input id="mAddGoalSaved" type="number" min="0" value="0" required class="glass-input" /><input id="mAddGoalTarget" type="number" min="1" placeholder="Target" required class="glass-input" /><input id="mAddGoalNote" type="text" placeholder="Note" class="glass-input" /><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">Add</button></div></form>`); return; }
+        const fundGoal = target.closest('[data-fund-goal]'); if (fundGoal) { const g = state.assetGoals.find((x) => x.id === fundGoal.dataset.fundGoal); if (!g) return; openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Fund ${esc(g.name)}</h3><form id="fundGoalModalForm" data-id="${esc(g.id)}" style="display:flex; flex-direction:column; gap:10px;"><input id="mFundGoalAmt" type="number" min="1" required class="glass-input" placeholder="Amount" /><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">+ Fund</button></div></form>`); return; }
+        const editGoal = target.closest('[data-edit-goal]'); if (editGoal) { const g = state.assetGoals.find((x) => x.id === editGoal.dataset.editGoal); if (!g) return; openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Edit Goal</h3><form id="editGoalModalForm" data-id="${esc(g.id)}" style="display:flex; flex-direction:column; gap:10px;"><input id="mEditGoalName" type="text" value="${esc(g.name)}" required class="glass-input" /><input id="mEditGoalSaved" type="number" min="0" value="${g.saved}" required class="glass-input" /><input id="mEditGoalTarget" type="number" min="1" value="${g.target}" required class="glass-input" /><input id="mEditGoalNote" type="text" value="${esc(g.note || '')}" class="glass-input" /><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">Save</button></div></form>`); return; }
+        const delGoal = target.closest('[data-del-goal]'); if (delGoal) { state.assetGoals = state.assetGoals.filter((g) => g.id !== delGoal.dataset.delGoal); saveState(); render(); return; }
+
+        if (target.closest('[data-action="open-add-home"]')) { openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Add NEW HOME Item</h3><form id="addHomeModalForm" style="display:flex; flex-direction:column; gap:10px;"><input id="mAddHomeTitle" type="text" placeholder="Item" required class="glass-input" /><input id="mAddHomeCost" type="number" min="0" placeholder="Est. Cost" required class="glass-input" /><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">Add</button></div></form>`); return; }
+        const editHome = target.closest('[data-edit-home]'); if (editHome) { const i = state.newHomeItems.find((x) => x.id === editHome.dataset.editHome); if (!i) return; openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Edit Item</h3><form id="editHomeModalForm" data-id="${esc(i.id)}" style="display:flex; flex-direction:column; gap:10px;"><input id="mEditHomeTitle" type="text" value="${esc(i.title)}" required class="glass-input" /><input id="mEditHomeCost" type="number" min="0" value="${i.cost}" required class="glass-input" /><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">Save</button></div></form>`); return; }
+        const delHome = target.closest('[data-del-home]'); if (delHome) { state.newHomeItems = state.newHomeItems.filter((i) => i.id !== delHome.dataset.delHome); saveState(); render(); return; }
+
+        const insCat = target.closest('[data-ins-cat]'); if (insCat) { state.insuranceFilter = insCat.dataset.insCat; saveState(); render(); return; }
+        if (target.closest('[data-action="open-add-policy"]')) { openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Add Policy</h3><form id="addPolModalForm" style="display:flex; flex-direction:column; gap:10px;"><input id="mAddPolName" type="text" placeholder="Policy Name" required class="glass-input" /><input id="mAddPolIns" type="text" placeholder="Insurer" required class="glass-input" /><select id="mAddPolCat" class="glass-input"><option value="Health">Health</option><option value="Term Life">Term Life</option><option value="Motor">Motor</option></select><input id="mAddPolCover" type="number" min="1" placeholder="Sum Insured" required class="glass-input" /><input id="mAddPolPrem" type="number" min="1" placeholder="Annual Premium" required class="glass-input" /><input id="mAddPolMem" type="text" placeholder="Member" required class="glass-input" /><input id="mAddPolDate" type="date" required class="glass-input" /><input id="mAddPolRem" type="text" placeholder="Remarks" class="glass-input" /><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">Add</button></div></form>`); return; }
+        const editPol = target.closest('[data-edit-policy]'); if (editPol) { const p = state.insurancePolicies.find((x) => x.id === editPol.dataset.editPolicy); if (!p) return; openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Edit Policy</h3><form id="editPolModalForm" data-id="${esc(p.id)}" style="display:flex; flex-direction:column; gap:10px;"><input id="mEditPolName" type="text" value="${esc(p.policyName)}" required class="glass-input" /><input id="mEditPolIns" type="text" value="${esc(p.insurer)}" required class="glass-input" /><select id="mEditPolCat" class="glass-input"><option value="Health" ${p.category === 'Health' ? 'selected' : ''}>Health</option><option value="Term Life" ${p.category === 'Term Life' ? 'selected' : ''}>Term Life</option><option value="Motor" ${p.category === 'Motor' ? 'selected' : ''}>Motor</option></select><input id="mEditPolCover" type="number" min="1" value="${p.sumInsured}" required class="glass-input" /><input id="mEditPolPrem" type="number" min="1" value="${p.annualPremium}" required class="glass-input" /><input id="mEditPolMem" type="text" value="${esc(p.member)}" required class="glass-input" /><input id="mEditPolDate" type="date" value="${esc(p.renewalDate || '')}" required class="glass-input" /><input id="mEditPolRem" type="text" value="${esc(p.remarks || '')}" class="glass-input" /><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">Save</button></div></form>`); return; }
+        const delPol = target.closest('[data-del-policy]'); if (delPol) { state.insurancePolicies = state.insurancePolicies.filter((p) => p.id !== delPol.dataset.delPolicy); saveState(); render(); return; }
+
+        const pfFilter = target.closest('[data-pf-filter]'); if (pfFilter) { state.portfolioFilter = pfFilter.dataset.pfFilter; saveState(); render(); return; }
+        const pfPeriod = target.closest('[data-pf-period]'); if (pfPeriod) { state.portfolioPeriod = pfPeriod.dataset.pfPeriod; saveState(); render(); return; }
+        const togPfStatus = target.closest('[data-toggle-pf-status]'); if (togPfStatus) { const h = state.portfolioHoldings.find((x) => x.id === togPfStatus.dataset.togglePfStatus); if (h) { const cycle = ['Hold', 'Buy More', 'Review', 'Sell']; const idx = cycle.indexOf(h.actionStatus || 'Hold'); h.actionStatus = cycle[(idx + 1) % cycle.length]; saveState(); render(); showToast(`${h.name}: ${h.actionStatus}`); } return; }
+        const taxProf = target.closest('[data-tax-prof]'); if (taxProf) { if (!state.calculators.tax) state.calculators.tax = {}; state.calculators.tax.profile = taxProf.dataset.taxProf; saveState(); render(); return; }
+        if (target.closest('[data-action="pf-refresh-live"]')) { state.portfolioLastRefreshed = new Date().toLocaleString('en-IN'); saveState(); render(); showToast('Market status refreshed'); return; }
+        if (target.closest('[data-action="open-add-pf"]')) { openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Add Portfolio Holding</h3><form id="addPfModalForm" style="display:flex; flex-direction:column; gap:10px;"><input id="mAddPfName" type="text" placeholder="Fund / Stock Name" required class="glass-input" /><div class="grid-2" style="gap:10px;"><select id="mAddPfType" class="glass-input"><option value="Mutual Fund">Mutual Fund</option><option value="Indian Stock">Indian Stock</option></select><input id="mAddPfCat" type="text" placeholder="Category / Sector" class="glass-input" /></div><div class="grid-2" style="gap:10px;"><input id="mAddPfInv" type="number" min="0" placeholder="Invested (₹)" required class="glass-input" /><input id="mAddPfCur" type="number" min="0" placeholder="Current (₹)" required class="glass-input" /></div><select id="mAddPfStatus" class="glass-input"><option value="Hold">Hold</option><option value="Buy More">Buy More</option><option value="Review">Review</option><option value="Sell">Sell</option></select><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">Add Holding</button></div></form>`); return; }
+        const editPf = target.closest('[data-edit-pf]'); if (editPf) { const h = state.portfolioHoldings.find((x) => x.id === editPf.dataset.editPf); if (!h) return; const curSt = h.actionStatus || 'Hold'; openModal(`<h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Edit Holding</h3><form id="editPfModalForm" data-id="${esc(h.id)}" style="display:flex; flex-direction:column; gap:10px;"><input id="mEditPfName" type="text" value="${esc(h.name)}" required class="glass-input" /><div class="grid-2" style="gap:10px;"><select id="mEditPfType" class="glass-input"><option value="Mutual Fund" ${h.type === 'Mutual Fund' ? 'selected' : ''}>Mutual Fund</option><option value="Indian Stock" ${h.type === 'Indian Stock' ? 'selected' : ''}>Indian Stock</option></select><input id="mEditPfCat" type="text" value="${esc(h.category || '')}" class="glass-input" /></div><div class="grid-2" style="gap:10px;"><input id="mEditPfInv" type="number" min="0" value="${h.invested}" required class="glass-input" /><input id="mEditPfCur" type="number" min="0" value="${h.current}" required class="glass-input" /></div><select id="mEditPfStatus" class="glass-input"><option value="Hold" ${curSt === 'Hold' ? 'selected' : ''}>Hold</option><option value="Buy More" ${curSt === 'Buy More' ? 'selected' : ''}>Buy More</option><option value="Review" ${curSt === 'Review' ? 'selected' : ''}>Review</option><option value="Sell" ${curSt === 'Sell' ? 'selected' : ''}>Sell</option></select><div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" data-close-modal class="btn">Cancel</button><button type="submit" class="btn btn-gradient">Save Holding</button></div></form>`); return; }
+        const delPf = target.closest('[data-del-pf]'); if (delPf) { state.portfolioHoldings = state.portfolioHoldings.filter((h) => h.id !== delPf.dataset.delPf); saveState(); render(); return; }
+
+        const aiModeBtn = target.closest('[data-ai-mode]'); if (aiModeBtn) { state.aiConfig.mode = aiModeBtn.dataset.aiMode; saveState(); render(); return; }
+        const aiPromptBtn = target.closest('[data-ai-prompt]'); if (aiPromptBtn) { sendAIMessage(aiPromptBtn.dataset.aiPrompt); return; }
+        if (target.closest('[data-action="ai-test-key"]')) { sendAIMessage('Reply with a single short sentence confirming my Gemini API key is working.'); return; }
+        if (target.closest('[data-action="ai-clear-chat"]')) { state.aiChat = [{ role: 'assistant', text: 'Chat cleared!' }]; saveState(); render(); }
+      });
+
+      document.body.addEventListener('submit', (e) => {
+        const form = e.target; e.preventDefault();
+        if (form.id === 'cloudConfigForm') {
+          const raw = (document.getElementById('cloudConfigInput')?.value || '').trim();
+          if (!raw) { localStorage.removeItem('mm_planner_firebase_cfg'); showToast('Cleared Firebase config'); return; }
+          try {
+            JSON.parse(raw);
+            localStorage.setItem('mm_planner_firebase_cfg', raw);
+            if (window.__mmCloud?.init) window.__mmCloud.init();
+            showToast('Firebase config saved! You can now sign in with Google.');
+          } catch (err) {
+            showToast('Invalid JSON config');
+          }
+          return;
+        }
+        if (form.id === 'aiConfigForm') {
+          if (state.aiConfig.mode === 'cloudflare') state.aiConfig.cloudflareUrl = (document.getElementById('aiCfUrl')?.value || '').trim();
+          else { state.aiConfig.geminiKey = (document.getElementById('aiGeminiKey')?.value || '').trim(); state.aiConfig.model = (document.getElementById('aiGeminiModel')?.value || 'gemini-2.5-flash').trim(); }
+          saveState(); showToast('Saved AI settings'); return;
+        }
+        if (form.id === 'aiChatForm') { const inp = document.getElementById('aiPromptInput'); const txt = inp?.value || ''; if (inp) inp.value = ''; sendAIMessage(txt); return; }
+        if (form.id === 'dashSalaryForm') { const m = form.dataset.month; const mV = Number(document.getElementById('dSalMahesh')?.value) || 0, fV = Number(document.getElementById('dSalMaha')?.value) || 0; ['Mahesh', 'Maha'].forEach((mb, i) => { const s = (state.salaries[mb] || []).find((x) => x.month === m); if (s) { s.amount = i === 0 ? mV : fV; s.isCustom = s.amount !== Number(state.fixedSalaries[mb]); } }); saveState(); closeModal(); render(); return; }
+        if (form.id === 'dashSavingsForm') { form.querySelectorAll('[data-dash-acc-bal]').forEach((inp) => { const a = state.savingsAccounts.find((x) => x.id === inp.dataset.dashAccBal); if (a) a.balance = Number(inp.value) || 0; }); saveState(); closeModal(); render(); return; }
+        if (form.id === 'editSalModalForm') { const item = (state.salaries[state.salaryMember] || []).find((s) => s.id === form.dataset.id); if (item) { item.amount = Number(document.getElementById('mSalAmt')?.value) || 0; item.status = document.getElementById('mSalStatus')?.value || item.status; item.note = (document.getElementById('mSalNote')?.value || '').trim(); item.isCustom = item.amount !== Number(state.fixedSalaries[state.salaryMember]); } saveState(); closeModal(); render(); return; }
+        if (form.id === 'addAccModalForm') { state.savingsAccounts.push({ id: 'acc_' + Date.now(), name: (document.getElementById('mAddAccName')?.value || '').trim(), balance: Number(document.getElementById('mAddAccBal')?.value) || 0, target: Number(document.getElementById('mAddAccTarget')?.value) || 100000, purpose: (document.getElementById('mAddAccPurpose')?.value || '').trim() }); saveState(); closeModal(); render(); return; }
+        if (form.id === 'depAccModalForm') { const a = state.savingsAccounts.find((x) => x.id === form.dataset.id); if (a) a.balance = (Number(a.balance) || 0) + (Number(document.getElementById('mDepAmt')?.value) || 0); saveState(); closeModal(); render(); return; }
+        if (form.id === 'editAccModalForm') { const a = state.savingsAccounts.find((x) => x.id === form.dataset.id); if (a) { a.name = document.getElementById('mEditAccName').value.trim(); a.balance = Number(document.getElementById('mEditAccBal').value) || 0; a.target = Number(document.getElementById('mEditAccTarget').value) || 100000; a.purpose = document.getElementById('mEditAccPurpose').value.trim(); } saveState(); closeModal(); render(); return; }
+        if (form.id === 'editSavSnapModalForm') { const m = form.dataset.month; state.savingsByMonth[m] = { axis: Number(document.getElementById('mSnapAxis')?.value) || 0, hdfc: Number(document.getElementById('mSnapHdfc')?.value) || 0, gold: Number(document.getElementById('mSnapGold')?.value) || 0, note: `${m} snapshot` }; saveState(); closeModal(); render(); return; }
+        if (form.id === 'copyExpModalForm') { const src = document.getElementById('copyExpSourceMonth')?.value; const rep = document.getElementById('copyExpReplace')?.checked; ensureMonthData(state.selectedMonth); const cloned = (state.expensesByMonth[src] || []).map((r, i) => ({ ...r, id: `exp_${Date.now()}_${i}`, status: 'Pending', done: false })); state.expensesByMonth[state.selectedMonth] = rep ? cloned : [...state.expensesByMonth[state.selectedMonth], ...cloned]; saveState(); closeModal(); render(); return; }
+        if (form.id === 'addExpModalForm') { ensureMonthData(state.selectedMonth); const nm = document.getElementById('mAddExpName').value.trim().toUpperCase(); const amt = Number(document.getElementById('mAddExpAmt').value) || 0; const st = document.getElementById('mAddExpStatus').value; const dn = st === 'Paid'; state.expensesByMonth[state.selectedMonth].push({ id: 'exp_' + Date.now(), expense: nm, person: document.getElementById('mAddExpPerson').value.trim() || 'JOINT', amount: amt, status: st, remarks: document.getElementById('mAddExpRem').value.trim(), done: dn }); if (/gold/i.test(nm) && dn) syncGoldDelta(amt); saveState(); closeModal(); render(); return; }
+        if (form.id === 'editExpModalForm') { const r = (state.expensesByMonth[state.selectedMonth] || []).find((x) => x.id === form.dataset.id); if (r) { const oldD = Boolean(r.done), oldG = /gold/i.test(r.expense), oldA = Number(r.amount) || 0; r.expense = document.getElementById('mEditExpName').value.trim().toUpperCase(); r.person = document.getElementById('mEditExpPerson').value.trim(); r.amount = Number(document.getElementById('mEditExpAmt').value) || 0; r.status = document.getElementById('mEditExpStatus').value; r.remarks = document.getElementById('mEditExpRem').value.trim(); r.done = r.status === 'Paid'; if (oldG && oldD) syncGoldDelta(-oldA); if (/gold/i.test(r.expense) && r.done) syncGoldDelta(r.amount); } saveState(); closeModal(); render(); return; }
+        if (form.id === 'addInvModalForm') { ensureMonthData(state.selectedMonth); const nm = document.getElementById('mAddInvType').value.trim(); const amt = Number(document.getElementById('mAddInvAmt').value) || 0; const st = document.getElementById('mAddInvStatus').value; const dn = st === 'Paid'; state.investmentsByMonth[state.selectedMonth].push({ id: 'inv_' + Date.now(), invest: nm, company: document.getElementById('mAddInvComp').value.trim(), amount: amt, status: st, remarks: document.getElementById('mAddInvRem').value.trim(), done: dn }); if (/gold/i.test(nm) && dn) syncGoldDelta(amt); saveState(); closeModal(); render(); return; }
+        if (form.id === 'editInvModalForm') { const r = (state.investmentsByMonth[state.selectedMonth] || []).find((x) => x.id === form.dataset.id); if (r) { const oldD = Boolean(r.done), oldG = /gold/i.test(r.invest), oldA = Number(r.amount) || 0; r.invest = document.getElementById('mEditInvType').value.trim(); r.company = document.getElementById('mEditInvComp').value.trim(); r.amount = Number(document.getElementById('mEditInvAmt').value) || 0; r.status = document.getElementById('mEditInvStatus').value; r.remarks = document.getElementById('mEditInvRem').value.trim(); r.done = r.status === 'Paid'; if (oldG && oldD) syncGoldDelta(-oldA); if (/gold/i.test(r.invest) && r.done) syncGoldDelta(r.amount); } saveState(); closeModal(); render(); return; }
+        if (form.id === 'addGoalModalForm') { state.assetGoals.push({ id: 'goal_' + Date.now(), name: document.getElementById('mAddGoalName').value.trim().toUpperCase(), saved: Number(document.getElementById('mAddGoalSaved').value) || 0, target: Number(document.getElementById('mAddGoalTarget').value) || 100000, note: document.getElementById('mAddGoalNote').value.trim() }); saveState(); closeModal(); render(); return; }
+        if (form.id === 'fundGoalModalForm') { const g = state.assetGoals.find((x) => x.id === form.dataset.id); if (g) g.saved = (Number(g.saved) || 0) + (Number(document.getElementById('mFundGoalAmt').value) || 0); saveState(); closeModal(); render(); return; }
+        if (form.id === 'editGoalModalForm') { const g = state.assetGoals.find((x) => x.id === form.dataset.id); if (g) { g.name = document.getElementById('mEditGoalName').value.trim().toUpperCase(); g.saved = Number(document.getElementById('mEditGoalSaved').value) || 0; g.target = Number(document.getElementById('mEditGoalTarget').value) || 100000; g.note = document.getElementById('mEditGoalNote').value.trim(); } saveState(); closeModal(); render(); return; }
+        if (form.id === 'addHomeModalForm') { state.newHomeItems.push({ id: 'nh_' + Date.now(), title: document.getElementById('mAddHomeTitle').value.trim().toUpperCase(), cost: Number(document.getElementById('mAddHomeCost').value) || 0, done: false }); saveState(); closeModal(); render(); return; }
+        if (form.id === 'editHomeModalForm') { const i = state.newHomeItems.find((x) => x.id === form.dataset.id); if (i) { i.title = document.getElementById('mEditHomeTitle').value.trim().toUpperCase(); i.cost = Number(document.getElementById('mEditHomeCost').value) || 0; } saveState(); closeModal(); render(); return; }
+        if (form.id === 'addPolModalForm') { state.insurancePolicies.push({ id: 'pol_' + Date.now(), policyName: document.getElementById('mAddPolName').value.trim(), insurer: document.getElementById('mAddPolIns').value.trim(), category: document.getElementById('mAddPolCat').value, sumInsured: Number(document.getElementById('mAddPolCover').value) || 0, annualPremium: Number(document.getElementById('mAddPolPrem').value) || 0, member: document.getElementById('mAddPolMem').value.trim(), renewalDate: document.getElementById('mAddPolDate').value, remarks: document.getElementById('mAddPolRem').value.trim(), done: false }); saveState(); closeModal(); render(); return; }
+        if (form.id === 'editPolModalForm') { const p = state.insurancePolicies.find((x) => x.id === form.dataset.id); if (p) { p.policyName = document.getElementById('mEditPolName').value.trim(); p.insurer = document.getElementById('mEditPolIns').value.trim(); p.category = document.getElementById('mEditPolCat').value; p.sumInsured = Number(document.getElementById('mEditPolCover').value) || 0; p.annualPremium = Number(document.getElementById('mEditPolPrem').value) || 0; p.member = document.getElementById('mEditPolMem').value.trim(); p.renewalDate = document.getElementById('mEditPolDate').value; p.remarks = document.getElementById('mEditPolRem').value.trim(); } saveState(); closeModal(); render(); return; }
+        if (form.id === 'addPfModalForm') { state.portfolioHoldings.push({ id: 'pf_' + Date.now(), name: (document.getElementById('mAddPfName')?.value || '').trim(), type: document.getElementById('mAddPfType')?.value || 'Mutual Fund', category: (document.getElementById('mAddPfCat')?.value || '').trim(), invested: Number(document.getElementById('mAddPfInv')?.value) || 0, current: Number(document.getElementById('mAddPfCur')?.value) || 0, dayChangePct: 0, actionStatus: document.getElementById('mAddPfStatus')?.value || 'Hold' }); saveState(); closeModal(); render(); showToast('Added portfolio holding'); return; }
+        if (form.id === 'editPfModalForm') { const h = state.portfolioHoldings.find((x) => x.id === form.dataset.id); if (!h) return; h.name = (document.getElementById('mEditPfName')?.value || '').trim(); h.type = document.getElementById('mEditPfType')?.value || 'Mutual Fund'; h.category = (document.getElementById('mEditPfCat')?.value || '').trim(); h.invested = Number(document.getElementById('mEditPfInv')?.value) || 0; h.current = Number(document.getElementById('mEditPfCur')?.value) || 0; h.actionStatus = document.getElementById('mEditPfStatus')?.value || 'Hold'; saveState(); closeModal(); render(); showToast('Saved holding'); }
+      });
+
+      document.body.addEventListener('change', (e) => {
+        const el = e.target;
+        if (el.id === 'fySelector') { state.fy = el.value; const ms = getMonthsForFY(state.fy); if (!ms.includes(state.selectedMonth)) state.selectedMonth = ms[0]; ms.forEach((m) => ensureMonthData(m)); saveState(); render(); return; }
+        if (el.id === 'fontStyleSelect') { state.fontStyle = el.value; saveState(); applyTheme(); showToast('Font style updated'); return; }
+        if (el.id === 'mAddExpDone' || el.id === 'mEditExpDone') { const sel = document.getElementById(el.id === 'mAddExpDone' ? 'mAddExpStatus' : 'mEditExpStatus'); if (sel) sel.value = el.checked ? 'Paid' : 'Pending'; return; }
+        if (el.id === 'mAddExpStatus' || el.id === 'mEditExpStatus') { const chk = document.getElementById(el.id === 'mAddExpStatus' ? 'mAddExpDone' : 'mEditExpDone'); if (chk) chk.checked = el.value === 'Paid'; return; }
+        if (el.id === 'mAddInvDone' || el.id === 'mEditInvDone') { const sel = document.getElementById(el.id === 'mAddInvDone' ? 'mAddInvStatus' : 'mEditInvStatus'); if (sel) sel.value = el.checked ? 'Paid' : 'Pending'; return; }
+        if (el.id === 'mAddInvStatus' || el.id === 'mEditInvStatus') { const chk = document.getElementById(el.id === 'mAddInvStatus' ? 'mAddInvDone' : 'mEditInvDone'); if (chk) chk.checked = el.value === 'Paid'; return; }
+
+        if (el.dataset.expDone) { const r = (state.expensesByMonth[state.selectedMonth] || []).find((x) => x.id === el.dataset.expDone); if (r) { const was = Boolean(r.done); r.done = el.checked; r.status = r.done ? 'Paid' : 'Pending'; if (/gold/i.test(r.expense) && was !== r.done) syncGoldDelta(r.done ? r.amount : -r.amount); saveState(); render(); } return; }
+        if (el.dataset.expRemark) { const r = (state.expensesByMonth[state.selectedMonth] || []).find((x) => x.id === el.dataset.expRemark); if (r) { r.remarks = el.value; saveState(); } return; }
+        if (el.dataset.invDone) { const r = (state.investmentsByMonth[state.selectedMonth] || []).find((x) => x.id === el.dataset.invDone); if (r) { const was = Boolean(r.done); r.done = el.checked; r.status = r.done ? 'Paid' : 'Pending'; if (/gold/i.test(r.invest) && was !== r.done) syncGoldDelta(r.done ? r.amount : -r.amount); saveState(); render(); } return; }
+        if (el.dataset.invRemark) { const r = (state.investmentsByMonth[state.selectedMonth] || []).find((x) => x.id === el.dataset.invRemark); if (r) { r.remarks = el.value; saveState(); } return; }
+        if (el.dataset.toggleHome) { const i = state.newHomeItems.find((x) => x.id === el.dataset.toggleHome); if (i) { i.done = el.checked; saveState(); render(); } return; }
+        if (el.dataset.insDone) { const p = state.insurancePolicies.find((x) => x.id === el.dataset.insDone); if (p) { p.done = el.checked; saveState(); render(); } return; }
+        if (el.dataset.insRemark) { const p = state.insurancePolicies.find((x) => x.id === el.dataset.insRemark); if (p) { p.remarks = el.value; saveState(); } return; }
+        if (el.id === 'importJsonFileInput') {
+          const f = el.files?.[0]; if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => { try { state = { ...createDefaultState(), ...JSON.parse(String(reader.result || '{}')) }; saveState(); render(); showToast('Imported backup'); } catch (err) { showToast('Invalid JSON'); } };
+          reader.readAsText(f);
+        }
+      });
+
+      document.body.addEventListener('input', (e) => {
+        const el = e.target;
+        if (el.id === 'globalSearchInput') { state.searchQuery = el.value; renderSearchBox(); return; }
+        if (el.id === 'aiGeminiKey') { state.aiConfig.geminiKey = el.value.trim().replace(/^["']|["']$/g, ''); saveState(); return; }
+        if (el.id === 'aiGeminiModel') { state.aiConfig.model = el.value.trim(); saveState(); return; }
+        if (el.id === 'aiCfUrl') { state.aiConfig.cloudflareUrl = el.value.trim(); saveState(); return; }
+        if (el.classList.contains('calc-inp')) { if (!state.calculators[el.dataset.cg]) state.calculators[el.dataset.cg] = {}; state.calculators[el.dataset.cg][el.dataset.cf] = Number(el.value) || 0; saveState(); updateCalcDOM(); return; }
+        if (el.classList.contains('tax-inp')) {
+          if (!state.calculators.tax) state.calculators.tax = {};
+          const f = el.dataset.tf;
+          state.calculators.tax[f] = f === 'grossOverride' && el.value === '' ? '' : Number(el.value) || 0;
+          saveState();
+          updateCalcDOM();
+        }
+      });
+
+      render();
+      window.__mmApplyCloudState = (remoteState) => {
+        if (!remoteState || typeof remoteState !== 'object') return;
+        state = { ...createDefaultState(), ...remoteState };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        render();
+      };
+      window.__mmRender = render;
+      window.__mmToast = showToast;
+    });
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const cloud = { user: null, status: 'offline', lastSync: '', pushTimer: null, unsub: null, db: null, auth: null, appId: 'mm-planner-app' };
+    window.__mmCloud = cloud;
+
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAn8KeEl0QRNhNWKo7Savhy1jXKc-Wa49Q",
+      authDomain: "mm-planner-6c212.firebaseapp.com",
+      projectId: "mm-planner-6c212",
+      storageBucket: "mm-planner-6c212.firebasestorage.app",
+      messagingSenderId: "1064406345376",
+      appId: "1:1064406345376:android:db45dfc64d50ebc9430bc5"
+    };
+
+    function getFirebaseConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try { return JSON.parse(__firebase_config); } catch (e) {}
+      }
+      const saved = localStorage.getItem('mm_planner_firebase_cfg');
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) {}
+      }
+      return DEFAULT_FIREBASE_CONFIG;
+    }
+
+    function getDocRef(uid) {
+      const id = (typeof __app_id !== 'undefined' && __app_id) ? __app_id : cloud.appId;
+      return doc(cloud.db, 'artifacts', id, 'users', uid, 'mm_planner', 'state');
+    }
+
+    cloud.pushNow = async (dataObj) => {
+      if (!cloud.user || !cloud.db) return;
+      try {
+        cloud.status = 'syncing...';
+        await setDoc(getDocRef(cloud.user.uid), { payload: JSON.stringify(dataObj), updatedAt: new Date().toISOString() }, { merge: true });
+        cloud.status = 'Synced';
+        cloud.lastSync = new Date().toLocaleTimeString('en-IN');
+        window.__mmToast?.('Synced to Google Cloud');
+        window.__mmRender?.();
+      } catch (err) {
+        cloud.status = 'error';
+        window.__mmToast?.('Cloud sync failed: ' + err.message);
+        window.__mmRender?.();
+      }
+    };
+
+    cloud.schedulePush = (dataObj) => {
+      if (!cloud.user || !cloud.db) return;
+      clearTimeout(cloud.pushTimer);
+      cloud.pushTimer = setTimeout(() => cloud.pushNow(dataObj), 1200);
+    };
+
+    cloud.pullNow = async () => {
+      if (!cloud.user || !cloud.db) return;
+      try {
+        const snap = await getDoc(getDocRef(cloud.user.uid));
+        if (snap.exists() && snap.data()?.payload) {
+          const parsed = JSON.parse(snap.data().payload);
+          window.__mmApplyCloudState?.(parsed);
+          cloud.lastSync = new Date().toLocaleTimeString('en-IN');
+          window.__mmToast?.('Restored data from Google Cloud');
+        } else {
+          window.__mmToast?.('No cloud backup found yet');
+        }
+      } catch (err) {
+        window.__mmToast?.('Restore failed: ' + err.message);
+      }
+    };
+
+    cloud.signIn = async () => {
+      if (!cloud.auth) cloud.init();
+      if (!cloud.auth) { window.__mmToast?.('Please paste your Firebase config JSON in Settings first.'); return; }
+      const provider = new GoogleAuthProvider();
+      try {
+        await signInWithPopup(cloud.auth, provider);
+        window.__mmToast?.('Signed in with Google!');
+      } catch (err) {
+        const code = err?.code || '';
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/unauthorized-domain') {
+          window.__mmToast?.('Google popup blocked in this view. Try opening index.html directly in Chrome, or use Email Sign-In below.');
+        } else {
+          window.__mmToast?.('Sign-in failed: ' + err.message);
+        }
+      }
+    };
+
+    cloud.signInEmail = async (email, password, isCreate) => {
+      if (!cloud.auth) cloud.init();
+      if (!cloud.auth) { window.__mmToast?.('Firebase not initialized.'); return; }
+      try {
+        if (isCreate) {
+          await createUserWithEmailAndPassword(cloud.auth, email, password);
+          window.__mmToast?.('Account created & signed in!');
+        } else {
+          await signInWithEmailAndPassword(cloud.auth, email, password);
+          window.__mmToast?.('Signed in!');
+        }
+      } catch (err) {
+        window.__mmToast?.('Email sign-in failed: ' + err.message);
+      }
+    };
+
+    cloud.signInAnon = async () => {
+      if (!cloud.auth) cloud.init();
+      if (!cloud.auth) { window.__mmToast?.('Firebase not initialized.'); return; }
+      try {
+        await signInAnonymously(cloud.auth);
+        window.__mmToast?.('Connected to Cloud Sync!');
+      } catch (err) {
+        window.__mmToast?.('Cloud connect failed: ' + err.message);
+      }
+    };
+
+    cloud.schedulePush = (dataObj) => {
+      if (!cloud.user || !cloud.db) return;
+      clearTimeout(cloud.pushTimer);
+      cloud.pushTimer = setTimeout(() => cloud.pushNow(dataObj), 1200);
+    };
+
+    cloud.pullNow = async () => {
+      if (!cloud.user || !cloud.db) return;
+      try {
+        const snap = await getDoc(getDocRef(cloud.user.uid));
+        if (snap.exists() && snap.data()?.payload) {
+          const parsed = JSON.parse(snap.data().payload);
+          window.__mmApplyCloudState?.(parsed);
+          cloud.lastSync = new Date().toLocaleTimeString('en-IN');
+          window.__mmToast?.('Restored data from Google Cloud');
+        } else {
+          window.__mmToast?.('No cloud backup found yet');
+        }
+      } catch (err) {
+        window.__mmToast?.('Restore failed: ' + err.message);
+      }
+    };
+
+    cloud.signIn = async () => {
+      if (!cloud.auth) cloud.init();
+      if (!cloud.auth) { window.__mmToast?.('Please paste your Firebase config JSON in Settings first.'); return; }
+      const provider = new GoogleAuthProvider();
+      try {
+        await signInWithPopup(cloud.auth, provider);
+        window.__mmToast?.('Signed in with Google!');
+      } catch (err) {
+        if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/operation-not-supported-in-this-environment') {
+          window.__mmToast?.('Popup blocked — redirecting to Google Sign-In...');
+          try {
+            await signInWithRedirect(cloud.auth, provider);
+          } catch (redirErr) {
+            window.__mmToast?.('Sign-in failed: ' + redirErr.message);
+          }
+        } else {
+          window.__mmToast?.('Sign-in failed: ' + err.message);
+        }
+      }
+    };
+
+    cloud.signOut = async () => {
+      if (!cloud.auth) return;
+      if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; }
+      await signOut(cloud.auth);
+      cloud.user = null;
+      cloud.status = 'offline';
+      window.__mmRender?.();
+      window.__mmToast?.('Signed out');
+    };
+
+    cloud.init = () => {
+      const cfg = getFirebaseConfig();
+      if (!cfg || !cfg.apiKey) return;
+      try {
+        const app = initializeApp(cfg);
+        cloud.auth = getAuth(app);
+        cloud.db = getFirestore(app);
+        getRedirectResult(cloud.auth).then((res) => {
+          if (res?.user) window.__mmToast?.('Signed in with Google!');
+        }).catch((err) => {
+          if (err?.message) window.__mmToast?.('Sign-in redirect failed: ' + err.message);
+        });
+        onAuthStateChanged(cloud.auth, (user) => {
+          cloud.user = user || null;
+          if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; }
+          if (user) {
+            cloud.status = 'Connected';
+            cloud.unsub = onSnapshot(getDocRef(user.uid), (snap) => {
+              if (snap.exists() && snap.data()?.payload) {
+                try {
+                  const remote = JSON.parse(snap.data().payload);
+                  cloud.lastSync = new Date().toLocaleTimeString('en-IN');
+                  cloud.status = 'Synced';
+                  window.__mmApplyCloudState?.(remote);
+                } catch (e) {}
+              }
+            }, (err) => {
+              cloud.status = 'error';
+              console.warn('Firestore snapshot error:', err);
+            });
+          } else {
+            cloud.status = 'offline';
+          }
+          window.__mmRender?.();
+        });
+      } catch (err) {
+        console.warn('Firebase init error:', err);
+      }
+    };
+
+    cloud.init();
+  </script>
+</body>
+</html>
