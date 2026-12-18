@@ -84,6 +84,36 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Configure Firebase Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s google-services.json
+          mkdir -p android/app
+          cp google-services.json android/app/google-services.json
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("android/build.gradle")
+          app = Path("android/app/build.gradle")
+          if not root.exists() or not app.exists():
+              raise SystemExit("Expected Capacitor Groovy Gradle files were not generated")
+          s = root.read_text()
+          marker = "dependencies {"
+          if "com.google.gms:google-services" not in s:
+              if marker not in s:
+                  raise SystemExit("Root Gradle dependencies block not found")
+              s = s.replace(marker, marker + '\\n        classpath \'com.google.gms:google-services:4.4.4\'', 1)
+          root.write_text(s)
+          a = app.read_text()
+          if "com.google.gms.google-services" not in a:
+              a = a.replace("apply plugin: 'com.android.application'", "apply plugin: 'com.android.application'\\napply plugin: 'com.google.gms.google-services'", 1)
+          if "firebase-bom" not in a:
+              a = a.replace("dependencies {", "dependencies {\\n    implementation platform('com.google.firebase:firebase-bom:35.3.0')\\n    implementation 'com.google.firebase:firebase-auth'\\n    implementation 'com.google.firebase:firebase-firestore'", 1)
+          app.write_text(a)
+          PY
+          cd android
+          ./gradlew --no-daemon tasks >/dev/null
+
       - name: Apply MM-only launcher icon and app label
         run: |
           python3 -m pip install --quiet --break-system-packages pillow
@@ -153,15 +183,6 @@ jobs:
           test -f android/gradlew
           chmod +x android/gradlew
 
-      - name: Prepare stable Android debug signing key
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$HOME/.android"
-          if [ ! -s "$HOME/.android/debug.keystore" ]; then
-            keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
-          fi
-          keytool -list -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android >/dev/null
       - name: Prepare stable Android debug signing key
         shell: bash
         run: |
