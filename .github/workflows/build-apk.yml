@@ -78,3 +78,6 @@ jobs:
           name: MM-Planner-APK
           path: MM-Planner.apk
           if-no-files-found: error
+
+      - name: Print APK SHA-1
+        run: keytool -printcert -jarfile MM-Planner.apk | grep -E "SHA1|SHA256"
