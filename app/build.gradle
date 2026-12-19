@@ -2,13 +2,6 @@ plugins {
     id 'com.android.application'
 }
 
-def releaseSigningEnabled = [
-    System.getenv("ANDROID_KEYSTORE_FILE"),
-    System.getenv("ANDROID_KEYSTORE_PASSWORD"),
-    System.getenv("ANDROID_KEY_ALIAS"),
-    System.getenv("ANDROID_KEY_PASSWORD")
-].every { it }
-
 android {
     namespace 'com.mmplanner.app'
     compileSdk 34
@@ -17,27 +10,23 @@ android {
         applicationId "com.mmplanner.app"
         minSdk 24
         targetSdk 34
-        versionCode 2
+        versionCode 3
         versionName "1.0"
     }
 
-    if (releaseSigningEnabled) {
-        signingConfigs {
-            release {
-                storeFile file(System.getenv("ANDROID_KEYSTORE_FILE"))
-                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                keyAlias System.getenv("ANDROID_KEY_ALIAS")
-                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
-            }
+    signingConfigs {
+        release {
+            storeFile file("mmplanner-release.jks")
+            storePassword "mmplanner123"
+            keyAlias "mmplanner"
+            keyPassword "mmplanner123"
         }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            if (releaseSigningEnabled) {
-                signingConfig signingConfigs.release
-            }
+            signingConfig signingConfigs.release
         }
     }
 
