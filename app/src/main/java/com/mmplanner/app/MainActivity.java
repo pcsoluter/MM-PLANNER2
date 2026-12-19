@@ -24,6 +24,18 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import android.os.CancellationSignal;
+import androidx.core.content.ContextCompat;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialException;
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import org.json.JSONObject;
 import androidx.webkit.WebViewAssetLoader;
 
 import java.io.File;
@@ -179,6 +191,11 @@ public class MainActivity extends AppCompatActivity {
     /** Lets the web app save its JSON backup file to the phone's Downloads folder. */
     private class Bridge {
         @JavascriptInterface
+        public void googleSignIn() {
+            runOnUiThread(() -> startGoogleSignIn());
+        }
+
+        @JavascriptInterface
         public void saveFile(final String name, final String mime, final String base64) {
             try {
                 byte[] data = Base64.decode(base64, Base64.DEFAULT);
@@ -206,6 +223,50 @@ public class MainActivity extends AppCompatActivity {
                 toast("Could not save file: " + e.getMessage());
             }
         }
+    }
+
+    private void jsError(String msg) {
+        webView.evaluateJavascript("window.__mmNativeGoogleError&&window.__mmNativeGoogleError(" + JSONObject.quote(msg) + ")", null);
+    }
+
+    private void startGoogleSignIn() {
+        String clientId = getString(R.string.google_web_client_id);
+        if (clientId.startsWith("PASTE")) {
+            jsError("Google Web Client ID not set in strings.xml");
+            return;
+        }
+        GetGoogleIdOption option = new GetGoogleIdOption.Builder()
+                .setFilterByAuthorizedAccounts(false)
+                .setServerClientId(clientId)
+                .build();
+        GetCredentialRequest request = new GetCredentialRequest.Builder()
+                .addCredentialOption(option)
+                .build();
+        CredentialManager cm = CredentialManager.create(this);
+        cm.getCredentialAsync(this, request, new CancellationSignal(), ContextCompat.getMainExecutor(this),
+                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                    @Override
+                    public void onResult(GetCredentialResponse result) {
+                        try {
+                            Credential c = result.getCredential();
+                            if (c instanceof CustomCredential
+                                    && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) {
+                                String token = GoogleIdTokenCredential.createFrom(((CustomCredential) c).getData()).getIdToken();
+                                webView.evaluateJavascript("window.__mmNativeGoogleToken&&window.__mmNativeGoogleToken("
+                                        + JSONObject.quote(token) + ")", null);
+                            } else {
+                                jsError("Unexpected credential type");
+                            }
+                        } catch (Exception e) {
+                            jsError("Google sign-in failed: " + e.getMessage());
+                        }
+                    }
+
+                    @Override
+                    public void onError(GetCredentialException e) {
+                        jsError("Google sign-in failed: " + e.getType() + " " + e.getMessage());
+                    }
+                });
     }
 
     private void toast(final String msg) {
