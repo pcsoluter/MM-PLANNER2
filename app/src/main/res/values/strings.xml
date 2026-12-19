@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">MM Planner</string>
+    <string name="google_web_client_id" translatable="false">1064406345376-7h9nhg1utb61slngcog3u6sls8dngu24.apps.googleusercontent.com</string>
 </resources>
